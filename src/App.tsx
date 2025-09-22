@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
-import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Sparkle, Gear, ChatCircle, ArrowLeft } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Gear, ChatCircle, ArrowLeft, WifiHigh } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { AdminPanel } from '@/components/AdminPanel'
 import { AISearchComponent } from '@/components/AISearchComponent'
@@ -16,272 +15,106 @@ import { HotelReviewsComponent } from '@/components/HotelReviewsComponent'
 import { GamificationDashboard } from '@/components/GamificationDashboard'
 import { SocialShareComponent } from '@/components/SocialShareComponent'
 import { ARExperienceComponent } from '@/components/ARExperienceComponent'
-
-interface Hotel {
-  id: string
-  name: string
-  location: string
-  gymScore: number
-  starRating: number
-  description: string
-  priceRange: string
-  imageUrl: string
-  equipment: string[]
-  amenities: string[]
-  affiliateUrl: string
-}
-
-interface User {
-  id: string
-  username: string
-  points: number
-  level: number
-  avatar: string
-}
+import { LiveDataIndicator } from '@/components/LiveDataIndicator'
+import { useHotelSearch } from '@/hooks/useHotelSearch'
+import { Hotel, User } from '@/types/hotel'
 
 function App() {
   const [searchQuery, setSearchQuery] = useState('')
-  const [hotels, setHotels] = useKV<Hotel[]>('hotels', [])
   const [user, setUser] = useKV<User | null>('current-user', null)
   const [userPoints, setUserPoints] = useKV<number>('user-points', 0)
-  const [demoHotels, getDemoHotels] = useKV<Hotel[]>('demo-hotels', [])
-  const [isSearching, setIsSearching] = useState(false)
   const [showAdmin, setShowAdmin] = useState(false)
   const [showGamification, setShowGamification] = useState(false)
   const [showSocialShare, setShowSocialShare] = useState<Hotel | null>(null)
   const [showARExperience, setShowARExperience] = useState<Hotel | null>(null)
+  
+  // Use the new hotel search hook
+  const { hotels, isLoading: isSearching, error: searchError, searchHotels, clearSearch } = useHotelSearch()
 
-  // Initialize demo hotels with realistic data
+  // Show search error if present
   useEffect(() => {
-    if ((demoHotels || []).length === 0) {
-      const mockHotels: Hotel[] = [
-        {
-          id: '1',
-          name: 'The Ritz-Carlton Berlin',
-          location: 'Berlin, Deutschland',
-          gymScore: 4.8,
-          starRating: 5,
-          description: 'Luxury hotel mit state-of-the-art Fitness Center, ausgestattet mit Technogym Geräten und Personal Training Service.',
-          priceRange: '€180-350/Nacht',
-          imageUrl: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=400&h=300&fit=crop',
-          equipment: ['Technogym', 'Free Weights', 'Cardio Zone', 'CrossFit Box'],
-          amenities: ['Pool', 'Sauna', 'Personal Trainer', '24/7 Access'],
-          affiliateUrl: 'https://www.booking.com/hotel/de/the-ritz-carlton-berlin.html'
-        },
-        {
-          id: '2',
-          name: 'Hotel Vier Jahreszeiten Hamburg',
-          location: 'Hamburg, Deutschland',
-          gymScore: 4.6,
-          starRating: 5,
-          description: 'Traditionshotel mit modernem Fitness Studio, Yoga-Raum und Wellness-Bereich mit Blick auf die Alster.',
-          priceRange: '€220-400/Nacht',
-          imageUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop',
-          equipment: ['Life Fitness', 'Yoga Studio', 'Pilates', 'TRX'],
-          amenities: ['Spa', 'Pool', 'Classes', 'Nutritionist'],
-          affiliateUrl: 'https://www.booking.com/hotel/de/vier-jahreszeiten-hamburg.html'
-        },
-        {
-          id: '3',
-          name: 'Boutique Hotel Munich',
-          location: 'München, Deutschland',
-          gymScore: 4.4,
-          starRating: 4,
-          description: 'Modernes Boutique Hotel mit kompaktem aber hochwertigem Gym und Rooftop Yoga-Deck.',
-          priceRange: '€120-280/Nacht',
-          imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=300&fit=crop',
-          equipment: ['Matrix', 'Functional Training', 'Kettlebells', 'Boxing'],
-          amenities: ['Rooftop Deck', 'Classes', 'Recovery Zone'],
-          affiliateUrl: 'https://www.booking.com/hotel/de/boutique-munich.html'
-        },
-        {
-          id: '4',
-          name: 'Business Hotel Frankfurt',
-          location: 'Frankfurt, Deutschland',
-          gymScore: 4.2,
-          starRating: 4,
-          description: 'Geschäftshotel mit 24/7 Fitness Center, perfekt für busy Professionals mit flexiblen Trainingszeiten.',
-          priceRange: '€90-200/Nacht',
-          imageUrl: 'https://images.unsplash.com/photo-1562790351-d273a961e0e9?w=400&h=300&fit=crop',
-          equipment: ['Precor', 'Running Track', 'Business Lounge Gym'],
-          amenities: ['24/7 Access', 'Express Workouts', 'Locker Service'],
-          affiliateUrl: 'https://www.booking.com/hotel/de/business-frankfurt.html'
-        },
-        {
-          id: '5',
-          name: 'CrossFit Resort Cologne',
-          location: 'Köln, Deutschland',
-          gymScore: 4.9,
-          starRating: 4,
-          description: 'Einzigartiges Hotel mit vollwertigem CrossFit Box, Olympic Lifting Platform und funktionalem Training.',
-          priceRange: '€150-300/Nacht',
-          imageUrl: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=300&fit=crop',
-          equipment: ['CrossFit Box', 'Olympic Platform', 'Rigs', 'Assault Bikes'],
-          amenities: ['CrossFit Classes', 'Nutrition Coaching', 'Recovery Suite'],
-          affiliateUrl: 'https://www.booking.com/hotel/de/crossfit-cologne.html'
-        },
-        {
-          id: '6',
-          name: 'Luxury Spa Hotel Vienna',
-          location: 'Wien, Österreich',
-          gymScore: 4.7,
-          starRating: 5,
-          description: 'Luxuriöser Wellness-Tempel mit High-End Gym, Spa-Integration und ganzheitlichem Fitness-Konzept.',
-          priceRange: '€200-450/Nacht',
-          imageUrl: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop',
-          equipment: ['HUR', 'Aqua Fitness', 'Wellness Tech', 'Recovery Tools'],
-          amenities: ['Medical Spa', 'Thermal Baths', 'Physiotherapy', 'Nutrition'],
-          affiliateUrl: 'https://www.booking.com/hotel/at/luxury-spa-vienna.html'
-        }
-      ]
-      getDemoHotels(mockHotels)
+    if (searchError) {
+      toast.error(`Hotel-API Fehler: ${searchError}`)
     }
-  }, [demoHotels, getDemoHotels])
+  }, [searchError])
 
-  // Load demo hotels initially
+  // Load initial hotels on first visit
   useEffect(() => {
-    if ((demoHotels || []).length > 0 && (hotels || []).length === 0) {
-      setHotels((demoHotels || []).slice(0, 3)) // Show first 3 as "Today's Picks"
+    if (hotels.length === 0 && !searchQuery) {
+      // Load demo data for today's picks
+      const today = new Date()
+      const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      
+      searchHotels({
+        location: '',
+        checkin: today.toISOString().split('T')[0],
+        checkout: tomorrow.toISOString().split('T')[0],
+        guests: 1
+      })
     }
-  }, [demoHotels, hotels, setHotels])
+  }, [hotels.length, searchQuery, searchHotels])
 
   const handleAISearch = async (query?: string, filters?: any) => {
     const searchTerm = query || searchQuery
     if (!searchTerm.trim()) return
     
-    setIsSearching(true)
-    
     try {
-      // Simulate more sophisticated AI processing
+      // Show progressive feedback
       toast.info('🤖 KI analysiert deine Anfrage...')
       
-      // Simulate analysis stages
-      await new Promise(resolve => setTimeout(resolve, 800))
-      toast.info('🔍 Durchsuche Hotel-Datenbank...')
+      // Convert AI query to search parameters
+      const searchParams = await convertAIQueryToParams(searchTerm, filters)
       
-      await new Promise(resolve => setTimeout(resolve, 700))
-      toast.info('⚡ Bewerte Gym-Kompatibilität...')
+      toast.info('🔍 Lade aktuelle Hotel-Daten...')
       
-      await new Promise(resolve => setTimeout(resolve, 500))
+      // Use the real API search
+      await searchHotels(searchParams)
       
-      // Enhanced search logic with filters
-      const mockResults = generateMockHotels(searchTerm, filters)
-      setHotels(mockResults)
-      
-      // More detailed and contextual feedback
-      if (mockResults.length > 0) {
-        const avgScore = (mockResults.reduce((acc, h) => acc + h.gymScore, 0) / mockResults.length).toFixed(1)
-        toast.success(`🎯 ${mockResults.length} perfekte Hotels gefunden! Durchschnittlicher Gym Score: ${avgScore}/5`)
+      // Success feedback
+      if (hotels.length > 0) {
+        const realTimeCount = hotels.filter(h => h.realTimeData).length
+        const avgScore = (hotels.reduce((acc, h) => acc + h.gymScore, 0) / hotels.length).toFixed(1)
+        
+        toast.success(`🎯 ${hotels.length} Hotels gefunden! ${realTimeCount > 0 ? `${realTimeCount} mit Live-Daten` : 'Demo-Daten'} • Ø Gym Score: ${avgScore}/5`)
         
         // Award points for successful search
         setUserPoints((prev) => (prev || 0) + 5)
         setTimeout(() => {
           toast.success('🎉 +5 Punkte für clevere Suche!')
         }, 1000)
-      } else {
-        toast.warning('🤔 Keine passenden Hotels gefunden. Probiere andere Suchbegriffe oder weniger spezifische Filter.')
       }
     } catch (error) {
       toast.error('❌ Suche fehlgeschlagen. Bitte versuche es erneut.')
-    } finally {
-      setIsSearching(false)
     }
   }
 
-  const generateMockHotels = (query: string, filters?: any): Hotel[] => {
-    const allHotels = demoHotels || []
+  // Convert AI query to API parameters
+  const convertAIQueryToParams = async (query: string, filters?: any) => {
+    const today = new Date()
+    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
     
-    if (!query.trim()) {
-      return allHotels.slice(0, 3)
-    }
-
-    // Enhanced filtering logic based on query keywords and filters
-    const lowerQuery = query.toLowerCase()
+    // Extract location from query
+    let location = filters?.location || ''
+    const cities = ['berlin', 'münchen', 'munich', 'hamburg', 'köln', 'cologne', 'frankfurt', 'wien', 'vienna']
+    const queryLower = query.toLowerCase()
     
-    // Priority scoring system for better results
-    let scoredHotels = allHotels.map(hotel => {
-      let score = 0
-      
-      // Location matching (highest priority)
-      if (hotel.location.toLowerCase().includes(lowerQuery)) score += 10
-      
-      // Filter by location if specified
-      if (filters?.location && !hotel.location.toLowerCase().includes(filters.location.toLowerCase())) {
-        score = 0 // Exclude hotels not in specified location
+    for (const city of cities) {
+      if (queryLower.includes(city)) {
+        location = city
+        break
       }
-      
-      // Filter by gym score
-      if (filters?.gymScore && hotel.gymScore < filters.gymScore) {
-        score = Math.max(0, score - 5) // Reduce score for hotels below minimum
-      }
-      
-      // Equipment matching
-      hotel.equipment.forEach(eq => {
-        if (lowerQuery.includes(eq.toLowerCase()) || eq.toLowerCase().includes(lowerQuery)) {
-          score += 8
-        }
-        // Bonus for required equipment filters
-        if (filters?.equipment?.some((reqEq: string) => eq.toLowerCase().includes(reqEq.toLowerCase()))) {
-          score += 5
-        }
-      })
-      
-      // Amenities matching  
-      hotel.amenities.forEach(am => {
-        if (lowerQuery.includes(am.toLowerCase()) || am.toLowerCase().includes(lowerQuery)) {
-          score += 6
-        }
-        // Bonus for required amenity filters
-        if (filters?.amenities?.some((reqAm: string) => am.toLowerCase().includes(reqAm.toLowerCase()))) {
-          score += 4
-        }
-      })
-      
-      // Hotel type/category matching
-      if (lowerQuery.includes('luxury') && hotel.starRating === 5) score += 7
-      if (lowerQuery.includes('boutique') && hotel.name.toLowerCase().includes('boutique')) score += 7
-      if (lowerQuery.includes('business') && hotel.name.toLowerCase().includes('business')) score += 7
-      if (lowerQuery.includes('crossfit') && hotel.equipment.some(eq => eq.toLowerCase().includes('crossfit'))) score += 9
-      if (lowerQuery.includes('spa') && hotel.amenities.some(am => am.toLowerCase().includes('spa'))) score += 6
-      if (lowerQuery.includes('pool') && hotel.amenities.some(am => am.toLowerCase().includes('pool'))) score += 5
-      
-      // Gym score bonus
-      if (hotel.gymScore >= 4.5) score += 3
-      
-      return { ...hotel, searchScore: score }
-    })
-
-    // Filter out required equipment/amenities
-    if (filters?.equipment?.length > 0) {
-      scoredHotels = scoredHotels.filter(hotel => 
-        filters.equipment.some((reqEq: string) => 
-          hotel.equipment.some(eq => eq.toLowerCase().includes(reqEq.toLowerCase()))
-        )
-      )
     }
 
-    if (filters?.amenities?.length > 0) {
-      scoredHotels = scoredHotels.filter(hotel => 
-        filters.amenities.some((reqAm: string) => 
-          hotel.amenities.some(am => am.toLowerCase().includes(reqAm.toLowerCase()))
-        )
-      )
+    return {
+      location,
+      checkin: filters?.checkIn || today.toISOString().split('T')[0],
+      checkout: filters?.checkOut || tomorrow.toISOString().split('T')[0],
+      guests: filters?.guests || 1,
+      currency: 'EUR'
     }
-    
-    // Filter and sort by relevance score
-    const filtered = scoredHotels
-      .filter(hotel => hotel.searchScore > 0)
-      .sort((a, b) => b.searchScore - a.searchScore)
-      .map(({ searchScore, ...hotel }) => hotel) // Remove score from final result
-    
-    // Return top results or fallback to highest rated hotels
-    return filtered.length > 0 ? filtered.slice(0, 6) : allHotels
-      .sort((a, b) => b.gymScore - a.gymScore)
-      .slice(0, 3)
   }
 
   const handleHotelShare = (hotel: Hotel) => {
-    // Open social share component instead of native sharing
     setShowSocialShare(hotel)
   }
 
@@ -303,7 +136,6 @@ function App() {
   }
 
   const simulateARScan = (hotel: Hotel) => {
-    // Open AR Experience component instead of simple simulation
     setShowARExperience(hotel)
   }
 
@@ -558,23 +390,31 @@ function App() {
         </section>
       )}
 
-      {(hotels || []).length > 0 && !isSearching && (
+      {hotels.length > 0 && !isSearching && (
         <section className="py-24 px-4">
           <div className="container mx-auto max-w-6xl">
             <div className="text-center mb-16">
               <h2 className="text-3xl font-bold mb-4">
                 {searchQuery ? 'Gefundene Hotels' : 'Heute empfohlen'}
               </h2>
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground mb-6">
                 {searchQuery ? 'Hotels passend zu deiner Suche' : 'Handverlesene Hotels mit außergewöhnlichen Gyms'}
               </p>
+              
+              {/* Live Data Indicator */}
+              <LiveDataIndicator 
+                hotels={hotels} 
+                isLoading={isSearching} 
+                error={searchError}
+                className="max-w-md mx-auto mb-8"
+              />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {(hotels || []).map((hotel) => (
+              {hotels.map((hotel) => (
                 <Card key={hotel.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
                   <div className="relative aspect-video bg-muted">
-                    {/* Simulated B&W gym image */}
+                    {/* Hotel image with Real-Time Data Badge */}
                     <img 
                       src={hotel.imageUrl} 
                       alt={`${hotel.name} Gym`} 
@@ -582,6 +422,16 @@ function App() {
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10" />
+                    
+                    {/* Real-Time Data Badge */}
+                    {hotel.realTimeData && (
+                      <div className="absolute top-4 left-4 z-20">
+                        <Badge variant="secondary" className="bg-green-500/90 text-white backdrop-blur border-0 shadow-lg">
+                          <WifiHigh size={12} className="mr-1" />
+                          Live
+                        </Badge>
+                      </div>
+                    )}
                     
                     {/* AR Tour Button */}
                     <div className="absolute top-4 right-4 z-20">
@@ -652,6 +502,11 @@ function App() {
                         <Badge variant="secondary" className="bg-background/90 text-foreground backdrop-blur border shadow-lg">
                           {hotel.starRating}★ Hotel
                         </Badge>
+                        {hotel.reviewScore && (
+                          <Badge variant="secondary" className="bg-background/90 text-foreground backdrop-blur border shadow-lg">
+                            {hotel.reviewScore}/10 {hotel.reviewWord}
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -757,7 +612,7 @@ function App() {
       )}
 
       {/* Empty State */}
-      {(hotels || []).length === 0 && searchQuery && !isSearching && (
+      {hotels.length === 0 && searchQuery && !isSearching && (
         <section className="py-24 px-4">
           <div className="container mx-auto max-w-2xl text-center">
             <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-6" />
@@ -767,7 +622,7 @@ function App() {
             </p>
             <Button variant="outline" onClick={() => {
               setSearchQuery('')
-              setHotels([])
+              clearSearch()
             }}>
               Suche zurücksetzen
             </Button>

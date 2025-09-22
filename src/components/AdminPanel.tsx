@@ -41,9 +41,14 @@ interface Hotel {
 interface AdminSettings {
   bookingAffiliateId: string
   bookingApiKey: string
+  amadeusApiKey: string
+  amadeusClientSecret: string
   commissionRate: number
   trackingEnabled: boolean
   gaTrackingId: string
+  apiMode: 'live' | 'demo' | 'mixed'
+  bookingApiEnabled: boolean
+  amadeusApiEnabled: boolean
 }
 
 interface AdminStats {
@@ -59,9 +64,14 @@ export function AdminPanel({ onBack }: { onBack?: () => void }) {
   const [settings, setSettings] = useKV<AdminSettings>('admin-settings', {
     bookingAffiliateId: '356980',
     bookingApiKey: '',
+    amadeusApiKey: '',
+    amadeusClientSecret: '',
     commissionRate: 5.0,
     trackingEnabled: true,
-    gaTrackingId: ''
+    gaTrackingId: '',
+    apiMode: 'demo',
+    bookingApiEnabled: false,
+    amadeusApiEnabled: false
   })
   const [stats] = useKV<AdminStats>('admin-stats', {
     totalHotels: 6,
@@ -343,7 +353,7 @@ export function AdminPanel({ onBack }: { onBack?: () => void }) {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="dashboard" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="dashboard" className="gap-2">
               <BarChart3 size={16} />
               Dashboard
@@ -351,6 +361,10 @@ export function AdminPanel({ onBack }: { onBack?: () => void }) {
             <TabsTrigger value="hotels" className="gap-2">
               <MapPin size={16} />
               Hotels ({(hotels || []).length})
+            </TabsTrigger>
+            <TabsTrigger value="api" className="gap-2">
+              <Settings size={16} />
+              API Config
             </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2">
               <Settings size={16} />
@@ -502,6 +516,201 @@ export function AdminPanel({ onBack }: { onBack?: () => void }) {
                 </Card>
               ))}
             </div>
+          </TabsContent>
+
+          <TabsContent value="api" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Hotel API Integration</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Konfiguriere Live-Daten von Hotel-Buchungsplattformen
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-3 h-3 rounded-full ${settings?.bookingApiEnabled ? 'bg-green-500' : 'bg-gray-400'}`} />
+                          <span className="font-medium">Booking.com</span>
+                        </div>
+                        <Badge variant={settings?.bookingApiEnabled ? 'default' : 'secondary'}>
+                          {settings?.bookingApiEnabled ? 'Aktiv' : 'Inaktiv'}
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-3 h-3 rounded-full ${settings?.amadeusApiEnabled ? 'bg-green-500' : 'bg-gray-400'}`} />
+                          <span className="font-medium">Amadeus</span>
+                        </div>
+                        <Badge variant={settings?.amadeusApiEnabled ? 'default' : 'secondary'}>
+                          {settings?.amadeusApiEnabled ? 'Aktiv' : 'Inaktiv'}
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full bg-blue-500" />
+                          <span className="font-medium">Demo Modus</span>
+                        </div>
+                        <Badge variant="outline" className="text-blue-600">
+                          Verfügbar
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Booking.com API</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Affiliate ID</Label>
+                        <Input
+                          value={settings?.bookingAffiliateId || ''}
+                          onChange={(e) => setSettings(prev => ({ ...prev!, bookingAffiliateId: e.target.value }))}
+                          placeholder="z.B. 356980"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Deine Booking.com Partner-ID
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>API Key</Label>
+                        <Input
+                          type="password"
+                          value={settings?.bookingApiKey || ''}
+                          onChange={(e) => setSettings(prev => ({ ...prev!, bookingApiKey: e.target.value }))}
+                          placeholder="Geheimer API Schlüssel"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          API-Schlüssel aus dem Partner-Portal
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-4 p-4 bg-amber-50 rounded-lg border border-amber-200">
+                      <div className="text-sm">
+                        <p className="font-medium text-amber-800">API-Zugang erforderlich</p>
+                        <p className="text-amber-700">
+                          Registriere dich bei Booking.com als Affiliate-Partner
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSettings(prev => ({ ...prev!, bookingApiEnabled: !prev?.bookingApiEnabled }))}
+                      >
+                        {settings?.bookingApiEnabled ? 'Deaktivieren' : 'Aktivieren'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Amadeus API</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>API Key</Label>
+                        <Input
+                          type="password"
+                          value={settings?.amadeusApiKey || ''}
+                          onChange={(e) => setSettings(prev => ({ ...prev!, amadeusApiKey: e.target.value }))}
+                          placeholder="Amadeus API Key"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Client Secret</Label>
+                        <Input
+                          type="password"
+                          value={settings?.amadeusClientSecret || ''}
+                          onChange={(e) => setSettings(prev => ({ ...prev!, amadeusClientSecret: e.target.value }))}
+                          placeholder="Amadeus Client Secret"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="text-sm">
+                        <p className="font-medium text-blue-800">Amadeus für Entwickler</p>
+                        <p className="text-blue-700">
+                          Kostenloses Developer-Konto verfügbar
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSettings(prev => ({ ...prev!, amadeusApiEnabled: !prev?.amadeusApiEnabled }))}
+                      >
+                        {settings?.amadeusApiEnabled ? 'Deaktivieren' : 'Aktivieren'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Allgemeine Einstellungen</h3>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Label>API Modus</Label>
+                          <p className="text-sm text-muted-foreground">
+                            Aktuell: {settings?.apiMode === 'live' ? 'Live-Daten' : settings?.apiMode === 'demo' ? 'Demo-Modus' : 'Gemischt'}
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant={settings?.apiMode === 'demo' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setSettings(prev => ({ ...prev!, apiMode: 'demo' }))}
+                          >
+                            Demo
+                          </Button>
+                          <Button
+                            variant={settings?.apiMode === 'live' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setSettings(prev => ({ ...prev!, apiMode: 'live' }))}
+                          >
+                            Live
+                          </Button>
+                          <Button
+                            variant={settings?.apiMode === 'mixed' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setSettings(prev => ({ ...prev!, apiMode: 'mixed' }))}
+                          >
+                            Gemischt
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                        <div className="text-sm">
+                          <p className="font-medium text-green-800">Aktuelle Konfiguration</p>
+                          <ul className="text-green-700 mt-2 space-y-1">
+                            <li>• Booking.com API: {settings?.bookingApiEnabled ? 'Aktiviert' : 'Deaktiviert'}</li>
+                            <li>• Amadeus API: {settings?.amadeusApiEnabled ? 'Aktiviert' : 'Deaktiviert'}</li>
+                            <li>• Fallback auf Demo-Daten: Immer verfügbar</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-6">
