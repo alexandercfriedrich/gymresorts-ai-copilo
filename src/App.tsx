@@ -8,8 +8,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
-import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Sparkle } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Sparkle, Gear, ChatCircle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { AdminPanel } from '@/components/AdminPanel'
+import { AISearchComponent } from '@/components/AISearchComponent'
+import { HotelReviewsComponent } from '@/components/HotelReviewsComponent'
 
 interface Hotel {
   id: string
@@ -40,7 +43,7 @@ function App() {
   const [userPoints, setUserPoints] = useKV<number>('user-points', 0)
   const [demoHotels, getDemoHotels] = useKV<Hotel[]>('demo-hotels', [])
   const [isSearching, setIsSearching] = useState(false)
-  const [showTraditionalSearch, setShowTraditionalSearch] = useState(false)
+  const [showAdmin, setShowAdmin] = useState(false)
 
   // Initialize demo hotels with realistic data
   useEffect(() => {
@@ -136,55 +139,84 @@ function App() {
     }
   }, [demoHotels, hotels, setHotels])
 
-  const handleAISearch = async () => {
-    if (!searchQuery.trim()) return
+  const handleAISearch = async (query?: string, filters?: any) => {
+    const searchTerm = query || searchQuery
+    if (!searchTerm.trim()) return
     
     setIsSearching(true)
     
     try {
-      // Simulate AI processing with more realistic delay and feedback
-      toast.info('KI analysiert deine Anfrage...')
+      // Simulate more sophisticated AI processing
+      toast.info('🤖 KI analysiert deine Anfrage...')
       
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      // Simulate analysis stages
+      await new Promise(resolve => setTimeout(resolve, 800))
+      toast.info('🔍 Durchsuche Hotel-Datenbank...')
       
-      // Enhanced search logic
-      const mockResults = generateMockHotels(searchQuery)
+      await new Promise(resolve => setTimeout(resolve, 700))
+      toast.info('⚡ Bewerte Gym-Kompatibilität...')
+      
+      await new Promise(resolve => setTimeout(resolve, 500))
+      
+      // Enhanced search logic with filters
+      const mockResults = generateMockHotels(searchTerm, filters)
       setHotels(mockResults)
       
-      // More detailed feedback
+      // More detailed and contextual feedback
       if (mockResults.length > 0) {
-        toast.success(`${mockResults.length} perfekte Hotels gefunden! 🎯`)
+        const avgScore = (mockResults.reduce((acc, h) => acc + h.gymScore, 0) / mockResults.length).toFixed(1)
+        toast.success(`🎯 ${mockResults.length} perfekte Hotels gefunden! Durchschnittlicher Gym Score: ${avgScore}/5`)
+        
+        // Award points for successful search
+        setUserPoints((prev) => (prev || 0) + 5)
+        setTimeout(() => {
+          toast.success('🎉 +5 Punkte für clevere Suche!')
+        }, 1000)
       } else {
-        toast.warning('Keine passenden Hotels gefunden. Probiere andere Suchbegriffe.')
+        toast.warning('🤔 Keine passenden Hotels gefunden. Probiere andere Suchbegriffe oder weniger spezifische Filter.')
       }
     } catch (error) {
-      toast.error('Suche fehlgeschlagen. Bitte versuche es erneut.')
+      toast.error('❌ Suche fehlgeschlagen. Bitte versuche es erneut.')
     } finally {
       setIsSearching(false)
     }
   }
 
-  const generateMockHotels = (query: string): Hotel[] => {
+  const generateMockHotels = (query: string, filters?: any): Hotel[] => {
     const allHotels = demoHotels || []
     
     if (!query.trim()) {
       return allHotels.slice(0, 3)
     }
 
-    // Enhanced filtering logic based on query keywords
+    // Enhanced filtering logic based on query keywords and filters
     const lowerQuery = query.toLowerCase()
     
     // Priority scoring system for better results
-    const scoredHotels = allHotels.map(hotel => {
+    let scoredHotels = allHotels.map(hotel => {
       let score = 0
       
       // Location matching (highest priority)
       if (hotel.location.toLowerCase().includes(lowerQuery)) score += 10
       
+      // Filter by location if specified
+      if (filters?.location && !hotel.location.toLowerCase().includes(filters.location.toLowerCase())) {
+        score = 0 // Exclude hotels not in specified location
+      }
+      
+      // Filter by gym score
+      if (filters?.gymScore && hotel.gymScore < filters.gymScore) {
+        score = Math.max(0, score - 5) // Reduce score for hotels below minimum
+      }
+      
       // Equipment matching
       hotel.equipment.forEach(eq => {
         if (lowerQuery.includes(eq.toLowerCase()) || eq.toLowerCase().includes(lowerQuery)) {
           score += 8
+        }
+        // Bonus for required equipment filters
+        if (filters?.equipment?.some((reqEq: string) => eq.toLowerCase().includes(reqEq.toLowerCase()))) {
+          score += 5
         }
       })
       
@@ -192,6 +224,10 @@ function App() {
       hotel.amenities.forEach(am => {
         if (lowerQuery.includes(am.toLowerCase()) || am.toLowerCase().includes(lowerQuery)) {
           score += 6
+        }
+        // Bonus for required amenity filters
+        if (filters?.amenities?.some((reqAm: string) => am.toLowerCase().includes(reqAm.toLowerCase()))) {
+          score += 4
         }
       })
       
@@ -208,6 +244,23 @@ function App() {
       
       return { ...hotel, searchScore: score }
     })
+
+    // Filter out required equipment/amenities
+    if (filters?.equipment?.length > 0) {
+      scoredHotels = scoredHotels.filter(hotel => 
+        filters.equipment.some((reqEq: string) => 
+          hotel.equipment.some(eq => eq.toLowerCase().includes(reqEq.toLowerCase()))
+        )
+      )
+    }
+
+    if (filters?.amenities?.length > 0) {
+      scoredHotels = scoredHotels.filter(hotel => 
+        filters.amenities.some((reqAm: string) => 
+          hotel.amenities.some(am => am.toLowerCase().includes(reqAm.toLowerCase()))
+        )
+      )
+    }
     
     // Filter and sort by relevance score
     const filtered = scoredHotels
@@ -298,6 +351,11 @@ function App() {
     toast.success('Welcome back, Fitness Explorer!')
   }
 
+  // Show admin panel if requested
+  if (showAdmin) {
+    return <AdminPanel onBack={() => setShowAdmin(false)} />
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Toaster />
@@ -327,6 +385,15 @@ function App() {
                   <AvatarImage src={user.avatar} alt={user.username} />
                   <AvatarFallback>{user.username[0]}</AvatarFallback>
                 </Avatar>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAdmin(true)}
+                  className="gap-1"
+                >
+                  <Gear size={16} />
+                  <span className="hidden md:inline">Admin</span>
+                </Button>
               </div>
             ) : (
               <Button variant="outline" size="sm" onClick={loginDemo}>
@@ -348,92 +415,13 @@ function App() {
           </p>
           
           {/* AI Search Container */}
-          <div className="bg-card rounded-2xl p-8 shadow-sm border max-w-3xl mx-auto">
-            <div className="space-y-6">
-              <div className="space-y-4">
-                <label className="text-sm font-medium flex items-center gap-2">
-                  <Sparkle size={16} className="text-primary" />
-                  KI-gestützte Suche
-                </label>
-                <div className="flex gap-3">
-                  <Input
-                    placeholder="z.B. 'Luxushotel in Berlin mit CrossFit-Equipment und Pool'"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="flex-1 h-12 text-base"
-                    onKeyDown={(e) => e.key === 'Enter' && handleAISearch()}
-                  />
-                  <Button 
-                    onClick={handleAISearch}
-                    disabled={isSearching || !searchQuery.trim()}
-                    className="h-12 px-6"
-                  >
-                    {isSearching ? (
-                      <div className="flex items-center gap-2">
-                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent" />
-                        Analysiere...
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Sparkle size={16} />
-                        KI Suche
-                      </div>
-                    )}
-                  </Button>
-                </div>
-                
-                {/* Quick Search Examples */}
-                {!searchQuery && (
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground">Beliebte Suchanfragen:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {[
-                        'CrossFit Hotel München',
-                        'Luxury Spa & Gym Berlin',
-                        'Business Hotel mit 24/7 Gym',
-                        'Boutique Hotel Yoga Studio'
-                      ].map((example) => (
-                        <Button
-                          key={example}
-                          variant="outline"
-                          size="sm"
-                          className="text-xs h-8"
-                          onClick={() => {
-                            setSearchQuery(example)
-                            setTimeout(handleAISearch, 100)
-                          }}
-                        >
-                          {example}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-              
-              <Button 
-                variant="ghost" 
-                size="sm"
-                onClick={() => setShowTraditionalSearch(!showTraditionalSearch)}
-                className="text-muted-foreground"
-              >
-                {showTraditionalSearch ? 'Erweiterte Suche ausblenden' : 'Erweiterte Suche'}
-              </Button>
-              
-              {showTraditionalSearch && (
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t">
-                  <Input placeholder="Destination" />
-                  <Input type="date" placeholder="Check-in" />
-                  <Input type="date" placeholder="Check-out" />
-                  <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                    <option>1 Person</option>
-                    <option>2 Personen</option>
-                    <option>3+ Personen</option>
-                  </select>
-                </div>
-              )}
-            </div>
-          </div>
+          <AISearchComponent
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            onSearch={handleAISearch}
+            isSearching={isSearching}
+            className="bg-card shadow-sm border"
+          />
         </div>
       </section>
 
@@ -663,6 +651,27 @@ function App() {
                     <div className="flex items-center justify-between pt-4 border-t">
                       <div className="text-sm font-semibold text-primary">{hotel.priceRange}</div>
                       <div className="flex gap-2">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              className="gap-1"
+                            >
+                              <ChatCircle size={14} />
+                              <span className="hidden sm:inline">Reviews</span>
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                            <DialogHeader>
+                              <DialogTitle className="flex items-center gap-2">
+                                <ChatCircle size={20} />
+                                {hotel.name} - Gym Reviews
+                              </DialogTitle>
+                            </DialogHeader>
+                            <HotelReviewsComponent hotel={hotel} />
+                          </DialogContent>
+                        </Dialog>
                         <Button 
                           size="sm" 
                           variant="outline"
