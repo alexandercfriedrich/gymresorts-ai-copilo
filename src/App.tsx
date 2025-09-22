@@ -8,11 +8,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
-import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Sparkle, Gear, ChatCircle } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Sparkle, Gear, ChatCircle, ArrowLeft } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { AdminPanel } from '@/components/AdminPanel'
 import { AISearchComponent } from '@/components/AISearchComponent'
 import { HotelReviewsComponent } from '@/components/HotelReviewsComponent'
+import { GamificationDashboard } from '@/components/GamificationDashboard'
+import { SocialShareComponent } from '@/components/SocialShareComponent'
+import { ARExperienceComponent } from '@/components/ARExperienceComponent'
 
 interface Hotel {
   id: string
@@ -44,6 +47,9 @@ function App() {
   const [demoHotels, getDemoHotels] = useKV<Hotel[]>('demo-hotels', [])
   const [isSearching, setIsSearching] = useState(false)
   const [showAdmin, setShowAdmin] = useState(false)
+  const [showGamification, setShowGamification] = useState(false)
+  const [showSocialShare, setShowSocialShare] = useState<Hotel | null>(null)
+  const [showARExperience, setShowARExperience] = useState<Hotel | null>(null)
 
   // Initialize demo hotels with realistic data
   useEffect(() => {
@@ -275,32 +281,8 @@ function App() {
   }
 
   const handleHotelShare = (hotel: Hotel) => {
-    const shareText = `Amazing gym at ${hotel.name} in ${hotel.location}! 🏋️‍♀️ Gym Score: ${hotel.gymScore}/5 ⭐ #GymResorts #HotelGym #FitnessTravel`
-    
-    if (navigator.share) {
-      navigator.share({
-        title: `${hotel.name} - GymResorts`,
-        text: shareText,
-        url: window.location.href
-      }).then(() => {
-        // Award points for sharing
-        setUserPoints((prev) => (prev || 0) + 10)
-        toast.success('🎉 +10 Punkte fürs Teilen!')
-      }).catch(() => {
-        // Fallback to clipboard
-        navigator.clipboard.writeText(shareText)
-        toast.success('Text in Zwischenablage kopiert!')
-      })
-    } else {
-      navigator.clipboard.writeText(shareText)
-      toast.success('Share-Text kopiert!')
-      
-      // Award points for sharing
-      setUserPoints((prev) => (prev || 0) + 10)
-      setTimeout(() => {
-        toast.success('🎉 +10 Punkte fürs Teilen!')
-      }, 500)
-    }
+    // Open social share component instead of native sharing
+    setShowSocialShare(hotel)
   }
 
   const handleBooking = (hotel: Hotel) => {
@@ -321,22 +303,8 @@ function App() {
   }
 
   const simulateARScan = (hotel: Hotel) => {
-    toast.success(`AR Scanner aktiviert für ${hotel.name}`)
-    
-    // Simulate AR scanning with multiple steps
-    setTimeout(() => {
-      toast.info(`Scanne ${hotel.equipment[0]}...`)
-    }, 1000)
-    
-    setTimeout(() => {
-      toast.success(`✨ Equipment erkannt: ${hotel.equipment.slice(0, 2).join(', ')}`)
-      // Award points for using AR feature
-      setUserPoints((prev) => (prev || 0) + 25)
-    }, 2500)
-    
-    setTimeout(() => {
-      toast.success('🎉 +25 Punkte für AR Exploration!')
-    }, 3000)
+    // Open AR Experience component instead of simple simulation
+    setShowARExperience(hotel)
   }
 
   const loginDemo = () => {
@@ -354,6 +322,87 @@ function App() {
   // Show admin panel if requested
   if (showAdmin) {
     return <AdminPanel onBack={() => setShowAdmin(false)} />
+  }
+
+  // Show gamification dashboard if requested
+  if (showGamification) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b">
+          <div className="container mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setShowGamification(false)} className="gap-2">
+                  <ArrowLeft size={16} />
+                  Zurück
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold">GymQuest Dashboard</h1>
+                  <p className="text-muted-foreground">Challenges, Achievements & Leaderboard</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 py-8">
+          <GamificationDashboard />
+        </div>
+      </div>
+    )
+  }
+
+  // Show AR experience if requested
+  if (showARExperience) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b">
+          <div className="container mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setShowARExperience(null)} className="gap-2">
+                  <ArrowLeft size={16} />
+                  Zurück
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold">AR Gym Experience</h1>
+                  <p className="text-muted-foreground">Erkunde {showARExperience.name} mit Augmented Reality</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 py-8">
+          <ARExperienceComponent hotel={showARExperience} onClose={() => setShowARExperience(null)} />
+        </div>
+      </div>
+    )
+  }
+
+  // Show social share component if requested
+  if (showSocialShare) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b">
+          <div className="container mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setShowSocialShare(null)} className="gap-2">
+                  <ArrowLeft size={16} />
+                  Zurück
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold">Social Media Share</h1>
+                  <p className="text-muted-foreground">Teile deine Hotel-Entdeckung und sammle Punkte</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 py-8">
+          <SocialShareComponent hotel={showSocialShare} onClose={() => setShowSocialShare(null)} />
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -385,6 +434,15 @@ function App() {
                   <AvatarImage src={user.avatar} alt={user.username} />
                   <AvatarFallback>{user.username[0]}</AvatarFallback>
                 </Avatar>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowGamification(true)}
+                  className="gap-1"
+                >
+                  <Trophy size={16} />
+                  <span className="hidden md:inline">GymQuest</span>
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
