@@ -3,7 +3,7 @@ import { Hotel } from '../types/hotel'
 // Booking.com API configuration
 const BOOKING_API_CONFIG = {
   baseUrl: 'https://distribution-xml.booking.com/json/bookings',
-  affiliateId: process.env.BOOKING_AFFILIATE_ID || 'demo-affiliate',
+  affiliateId: 'demo-affiliate',
   // For demo purposes, we'll use mock data but with real API structure
   fallbackToDemo: true
 }
@@ -11,7 +11,7 @@ const BOOKING_API_CONFIG = {
 // Amadeus API configuration as backup
 const AMADEUS_API_CONFIG = {
   baseUrl: 'https://test.api.amadeus.com/v3/shopping/hotel-offers',
-  apiKey: process.env.AMADEUS_API_KEY || 'demo-key',
+  apiKey: 'demo-key',
   fallbackToDemo: true
 }
 
