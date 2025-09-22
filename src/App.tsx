@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
 import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
@@ -41,6 +42,93 @@ function App() {
   const [isSearching, setIsSearching] = useState(false)
   const [showTraditionalSearch, setShowTraditionalSearch] = useState(false)
 
+  // Initialize demo hotels with realistic data
+  useEffect(() => {
+    if ((demoHotels || []).length === 0) {
+      const mockHotels: Hotel[] = [
+        {
+          id: '1',
+          name: 'The Ritz-Carlton Berlin',
+          location: 'Berlin, Deutschland',
+          gymScore: 4.8,
+          starRating: 5,
+          description: 'Luxury hotel mit state-of-the-art Fitness Center, ausgestattet mit Technogym Geräten und Personal Training Service.',
+          priceRange: '€180-350/Nacht',
+          imageUrl: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=400&h=300&fit=crop',
+          equipment: ['Technogym', 'Free Weights', 'Cardio Zone', 'CrossFit Box'],
+          amenities: ['Pool', 'Sauna', 'Personal Trainer', '24/7 Access'],
+          affiliateUrl: 'https://www.booking.com/hotel/de/the-ritz-carlton-berlin.html'
+        },
+        {
+          id: '2',
+          name: 'Hotel Vier Jahreszeiten Hamburg',
+          location: 'Hamburg, Deutschland',
+          gymScore: 4.6,
+          starRating: 5,
+          description: 'Traditionshotel mit modernem Fitness Studio, Yoga-Raum und Wellness-Bereich mit Blick auf die Alster.',
+          priceRange: '€220-400/Nacht',
+          imageUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop',
+          equipment: ['Life Fitness', 'Yoga Studio', 'Pilates', 'TRX'],
+          amenities: ['Spa', 'Pool', 'Classes', 'Nutritionist'],
+          affiliateUrl: 'https://www.booking.com/hotel/de/vier-jahreszeiten-hamburg.html'
+        },
+        {
+          id: '3',
+          name: 'Boutique Hotel Munich',
+          location: 'München, Deutschland',
+          gymScore: 4.4,
+          starRating: 4,
+          description: 'Modernes Boutique Hotel mit kompaktem aber hochwertigem Gym und Rooftop Yoga-Deck.',
+          priceRange: '€120-280/Nacht',
+          imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=300&fit=crop',
+          equipment: ['Matrix', 'Functional Training', 'Kettlebells', 'Boxing'],
+          amenities: ['Rooftop Deck', 'Classes', 'Recovery Zone'],
+          affiliateUrl: 'https://www.booking.com/hotel/de/boutique-munich.html'
+        },
+        {
+          id: '4',
+          name: 'Business Hotel Frankfurt',
+          location: 'Frankfurt, Deutschland',
+          gymScore: 4.2,
+          starRating: 4,
+          description: 'Geschäftshotel mit 24/7 Fitness Center, perfekt für busy Professionals mit flexiblen Trainingszeiten.',
+          priceRange: '€90-200/Nacht',
+          imageUrl: 'https://images.unsplash.com/photo-1562790351-d273a961e0e9?w=400&h=300&fit=crop',
+          equipment: ['Precor', 'Running Track', 'Business Lounge Gym'],
+          amenities: ['24/7 Access', 'Express Workouts', 'Locker Service'],
+          affiliateUrl: 'https://www.booking.com/hotel/de/business-frankfurt.html'
+        },
+        {
+          id: '5',
+          name: 'CrossFit Resort Cologne',
+          location: 'Köln, Deutschland',
+          gymScore: 4.9,
+          starRating: 4,
+          description: 'Einzigartiges Hotel mit vollwertigem CrossFit Box, Olympic Lifting Platform und funktionalem Training.',
+          priceRange: '€150-300/Nacht',
+          imageUrl: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=300&fit=crop',
+          equipment: ['CrossFit Box', 'Olympic Platform', 'Rigs', 'Assault Bikes'],
+          amenities: ['CrossFit Classes', 'Nutrition Coaching', 'Recovery Suite'],
+          affiliateUrl: 'https://www.booking.com/hotel/de/crossfit-cologne.html'
+        },
+        {
+          id: '6',
+          name: 'Luxury Spa Hotel Vienna',
+          location: 'Wien, Österreich',
+          gymScore: 4.7,
+          starRating: 5,
+          description: 'Luxuriöser Wellness-Tempel mit High-End Gym, Spa-Integration und ganzheitlichem Fitness-Konzept.',
+          priceRange: '€200-450/Nacht',
+          imageUrl: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop',
+          equipment: ['HUR', 'Aqua Fitness', 'Wellness Tech', 'Recovery Tools'],
+          amenities: ['Medical Spa', 'Thermal Baths', 'Physiotherapy', 'Nutrition'],
+          affiliateUrl: 'https://www.booking.com/hotel/at/luxury-spa-vienna.html'
+        }
+      ]
+      getDemoHotels(mockHotels)
+    }
+  }, [demoHotels, getDemoHotels])
+
   // Load demo hotels initially
   useEffect(() => {
     if ((demoHotels || []).length > 0 && (hotels || []).length === 0) {
@@ -53,14 +141,27 @@ function App() {
     
     setIsSearching(true)
     
-    // Simulate AI search processing
-    setTimeout(() => {
-      // For demo, we'll show filtered results based on query keywords
+    try {
+      // Simulate AI processing with more realistic delay and feedback
+      toast.info('KI analysiert deine Anfrage...')
+      
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      // Enhanced search logic
       const mockResults = generateMockHotels(searchQuery)
       setHotels(mockResults)
+      
+      // More detailed feedback
+      if (mockResults.length > 0) {
+        toast.success(`${mockResults.length} perfekte Hotels gefunden! 🎯`)
+      } else {
+        toast.warning('Keine passenden Hotels gefunden. Probiere andere Suchbegriffe.')
+      }
+    } catch (error) {
+      toast.error('Suche fehlgeschlagen. Bitte versuche es erneut.')
+    } finally {
       setIsSearching(false)
-      toast.success(`Found ${mockResults.length} hotels matching your preferences`)
-    }, 2000)
+    }
   }
 
   const generateMockHotels = (query: string): Hotel[] => {
@@ -70,19 +171,54 @@ function App() {
       return allHotels.slice(0, 3)
     }
 
-    // Filter based on query keywords
+    // Enhanced filtering logic based on query keywords
     const lowerQuery = query.toLowerCase()
-    const filtered = allHotels.filter(hotel => 
-      hotel.location.toLowerCase().includes(lowerQuery) ||
-      hotel.equipment.some(eq => lowerQuery.includes(eq.toLowerCase())) ||
-      hotel.amenities.some(am => lowerQuery.includes(am.toLowerCase())) ||
-      (lowerQuery.includes('luxury') && hotel.starRating === 5) ||
-      (lowerQuery.includes('crossfit') && hotel.equipment.some(eq => eq.includes('CrossFit'))) ||
-      (lowerQuery.includes('business') && hotel.name.toLowerCase().includes('business')) ||
-      (lowerQuery.includes('boutique') && hotel.name.toLowerCase().includes('boutique'))
-    )
     
-    return filtered.length > 0 ? filtered : allHotels.slice(0, 2)
+    // Priority scoring system for better results
+    const scoredHotels = allHotels.map(hotel => {
+      let score = 0
+      
+      // Location matching (highest priority)
+      if (hotel.location.toLowerCase().includes(lowerQuery)) score += 10
+      
+      // Equipment matching
+      hotel.equipment.forEach(eq => {
+        if (lowerQuery.includes(eq.toLowerCase()) || eq.toLowerCase().includes(lowerQuery)) {
+          score += 8
+        }
+      })
+      
+      // Amenities matching  
+      hotel.amenities.forEach(am => {
+        if (lowerQuery.includes(am.toLowerCase()) || am.toLowerCase().includes(lowerQuery)) {
+          score += 6
+        }
+      })
+      
+      // Hotel type/category matching
+      if (lowerQuery.includes('luxury') && hotel.starRating === 5) score += 7
+      if (lowerQuery.includes('boutique') && hotel.name.toLowerCase().includes('boutique')) score += 7
+      if (lowerQuery.includes('business') && hotel.name.toLowerCase().includes('business')) score += 7
+      if (lowerQuery.includes('crossfit') && hotel.equipment.some(eq => eq.toLowerCase().includes('crossfit'))) score += 9
+      if (lowerQuery.includes('spa') && hotel.amenities.some(am => am.toLowerCase().includes('spa'))) score += 6
+      if (lowerQuery.includes('pool') && hotel.amenities.some(am => am.toLowerCase().includes('pool'))) score += 5
+      
+      // Gym score bonus
+      if (hotel.gymScore >= 4.5) score += 3
+      
+      return { ...hotel, searchScore: score }
+    })
+    
+    // Filter and sort by relevance score
+    const filtered = scoredHotels
+      .filter(hotel => hotel.searchScore > 0)
+      .sort((a, b) => b.searchScore - a.searchScore)
+      .map(({ searchScore, ...hotel }) => hotel) // Remove score from final result
+    
+    // Return top results or fallback to highest rated hotels
+    return filtered.length > 0 ? filtered.slice(0, 6) : allHotels
+      .sort((a, b) => b.gymScore - a.gymScore)
+      .slice(0, 3)
   }
 
   const handleHotelShare = (hotel: Hotel) => {
@@ -93,31 +229,61 @@ function App() {
         title: `${hotel.name} - GymResorts`,
         text: shareText,
         url: window.location.href
+      }).then(() => {
+        // Award points for sharing
+        setUserPoints((prev) => (prev || 0) + 10)
+        toast.success('🎉 +10 Punkte fürs Teilen!')
+      }).catch(() => {
+        // Fallback to clipboard
+        navigator.clipboard.writeText(shareText)
+        toast.success('Text in Zwischenablage kopiert!')
       })
     } else {
       navigator.clipboard.writeText(shareText)
-      toast.success('Share text copied to clipboard!')
+      toast.success('Share-Text kopiert!')
+      
+      // Award points for sharing
+      setUserPoints((prev) => (prev || 0) + 10)
+      setTimeout(() => {
+        toast.success('🎉 +10 Punkte fürs Teilen!')
+      }, 500)
     }
-    
-    // Award points for sharing
-    setUserPoints((prev) => (prev || 0) + 10)
-    toast.success('+10 points for sharing!')
   }
 
   const handleBooking = (hotel: Hotel) => {
     // Award points for booking action
     setUserPoints((prev) => (prev || 0) + 100)
-    toast.success('+100 points for booking!')
     
-    // Open affiliate link
-    window.open(hotel.affiliateUrl, '_blank', 'noopener,noreferrer')
+    // Show success feedback
+    toast.success(`🎉 +100 Punkte für Buchung!`)
+    
+    setTimeout(() => {
+      toast.info(`Weiterleitung zu ${hotel.name}...`)
+    }, 500)
+    
+    // Open affiliate link after short delay
+    setTimeout(() => {
+      window.open(hotel.affiliateUrl, '_blank', 'noopener,noreferrer')
+    }, 1000)
   }
 
   const simulateARScan = (hotel: Hotel) => {
-    toast.success(`AR Scanner activated for ${hotel.name}`)
-    // Award points for using AR feature
-    setUserPoints((prev) => (prev || 0) + 25)
-    toast.success('+25 points for AR exploration!')
+    toast.success(`AR Scanner aktiviert für ${hotel.name}`)
+    
+    // Simulate AR scanning with multiple steps
+    setTimeout(() => {
+      toast.info(`Scanne ${hotel.equipment[0]}...`)
+    }, 1000)
+    
+    setTimeout(() => {
+      toast.success(`✨ Equipment erkannt: ${hotel.equipment.slice(0, 2).join(', ')}`)
+      // Award points for using AR feature
+      setUserPoints((prev) => (prev || 0) + 25)
+    }, 2500)
+    
+    setTimeout(() => {
+      toast.success('🎉 +25 Punkte für AR Exploration!')
+    }, 3000)
   }
 
   const loginDemo = () => {
@@ -215,6 +381,34 @@ function App() {
                     )}
                   </Button>
                 </div>
+                
+                {/* Quick Search Examples */}
+                {!searchQuery && (
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground">Beliebte Suchanfragen:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        'CrossFit Hotel München',
+                        'Luxury Spa & Gym Berlin',
+                        'Business Hotel mit 24/7 Gym',
+                        'Boutique Hotel Yoga Studio'
+                      ].map((example) => (
+                        <Button
+                          key={example}
+                          variant="outline"
+                          size="sm"
+                          className="text-xs h-8"
+                          onClick={() => {
+                            setSearchQuery(example)
+                            setTimeout(handleAISearch, 100)
+                          }}
+                        >
+                          {example}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               
               <Button 
@@ -280,7 +474,45 @@ function App() {
       </section>
 
       {/* Hotel Results */}
-      {(hotels || []).length > 0 && (
+      {isSearching && (
+        <section className="py-24 px-4">
+          <div className="container mx-auto max-w-6xl">
+            <div className="text-center mb-16">
+              <Skeleton className="h-8 w-64 mx-auto mb-4" />
+              <Skeleton className="h-4 w-96 mx-auto" />
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="overflow-hidden">
+                  <Skeleton className="aspect-video w-full" />
+                  <CardHeader className="pb-3">
+                    <Skeleton className="h-6 w-3/4 mb-2" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-2/3" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-6 w-20" />
+                      <Skeleton className="h-6 w-16" />
+                    </div>
+                    <div className="flex justify-between items-center pt-2">
+                      <Skeleton className="h-4 w-24" />
+                      <div className="flex gap-2">
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-20" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(hotels || []).length > 0 && !isSearching && (
         <section className="py-24 px-4">
           <div className="container mx-auto max-w-6xl">
             <div className="text-center mb-16">
@@ -294,44 +526,85 @@ function App() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {(hotels || []).map((hotel) => (
-                <Card key={hotel.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                <Card key={hotel.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
                   <div className="relative aspect-video bg-muted">
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10" />
+                    {/* Simulated B&W gym image */}
+                    <img 
+                      src={hotel.imageUrl} 
+                      alt={`${hotel.name} Gym`} 
+                      className="w-full h-full object-cover filter grayscale contrast-125"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10" />
+                    
+                    {/* AR Tour Button */}
                     <div className="absolute top-4 right-4 z-20">
                       <Dialog>
                         <DialogTrigger asChild>
                           <Button 
                             size="sm" 
                             variant="secondary"
-                            onClick={() => simulateARScan(hotel)}
-                            className="bg-background/80 backdrop-blur"
+                            className="bg-background/90 backdrop-blur hover:bg-background/95 transition-all shadow-lg"
                           >
                             <CameraRotate size={16} className="mr-2" />
                             AR Tour
                           </Button>
                         </DialogTrigger>
-                        <DialogContent>
+                        <DialogContent className="max-w-md">
                           <DialogHeader>
-                            <DialogTitle>AR Gym Scanner</DialogTitle>
+                            <DialogTitle className="flex items-center gap-2">
+                              <CameraRotate size={20} className="text-primary" />
+                              AR Gym Scanner
+                            </DialogTitle>
                           </DialogHeader>
-                          <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                            <div className="text-center space-y-4">
-                              <CameraRotate size={48} className="text-primary mx-auto" />
-                              <p className="text-muted-foreground">AR Scanner würde hier die Kamera aktivieren</p>
-                              <p className="text-sm text-muted-foreground">Demo: Erkannte Geräte im {hotel.name}</p>
+                          <div className="space-y-4">
+                            <div className="aspect-video bg-muted rounded-lg flex items-center justify-center border-2 border-dashed border-border">
+                              <div className="text-center space-y-3">
+                                <div className="animate-pulse">
+                                  <CameraRotate size={48} className="text-primary mx-auto" />
+                                </div>
+                                <div className="space-y-2">
+                                  <p className="font-medium">AR Scanner Aktiviert</p>
+                                  <p className="text-sm text-muted-foreground">
+                                    Kamera würde hier das Gym scannen...
+                                  </p>
+                                </div>
+                              </div>
                             </div>
+                            
+                            {/* Simulated AR Recognition Results */}
+                            <div className="space-y-3">
+                              <h4 className="font-medium text-sm">Erkannte Geräte im {hotel.name}:</h4>
+                              <div className="grid grid-cols-2 gap-2">
+                                {hotel.equipment.slice(0, 4).map((equipment, idx) => (
+                                  <div key={idx} className="flex items-center gap-2 p-2 bg-muted/50 rounded text-xs">
+                                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                                    {equipment}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            
+                            <Button 
+                              className="w-full" 
+                              onClick={() => simulateARScan(hotel)}
+                            >
+                              Equipment-Infos anzeigen
+                            </Button>
                           </div>
                         </DialogContent>
                       </Dialog>
                     </div>
-                    <div className="absolute bottom-4 left-4 z-20 text-white">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Badge variant="secondary" className="bg-background/80 text-foreground">
-                          <Star size={12} className="mr-1 fill-current" />
+                    
+                    {/* Gym Score & Rating Overlay */}
+                    <div className="absolute bottom-4 left-4 z-20">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary" className="bg-background/90 text-foreground backdrop-blur border shadow-lg">
+                          <Star size={12} className="mr-1 fill-primary text-primary" />
                           {hotel.gymScore}
                         </Badge>
-                        <Badge variant="secondary" className="bg-background/80 text-foreground">
-                          {hotel.starRating}★
+                        <Badge variant="secondary" className="bg-background/90 text-foreground backdrop-blur border shadow-lg">
+                          {hotel.starRating}★ Hotel
                         </Badge>
                       </div>
                     </div>
@@ -350,34 +623,59 @@ function App() {
                   </CardHeader>
                   
                   <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground line-clamp-2">{hotel.description}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{hotel.description}</p>
                     
-                    <div className="flex flex-wrap gap-1">
-                      {hotel.equipment.slice(0, 2).map((equipment) => (
-                        <Badge key={equipment} variant="outline" className="text-xs">
-                          {equipment}
-                        </Badge>
-                      ))}
-                      {hotel.equipment.length > 2 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{hotel.equipment.length - 2} mehr
-                        </Badge>
-                      )}
+                    {/* Equipment Tags */}
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Equipment</h4>
+                      <div className="flex flex-wrap gap-1">
+                        {hotel.equipment.slice(0, 3).map((equipment) => (
+                          <Badge key={equipment} variant="outline" className="text-xs">
+                            {equipment}
+                          </Badge>
+                        ))}
+                        {hotel.equipment.length > 3 && (
+                          <Badge variant="outline" className="text-xs">
+                            +{hotel.equipment.length - 3} mehr
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                     
-                    <div className="flex items-center justify-between pt-2">
-                      <div className="text-sm font-medium">{hotel.priceRange}</div>
+                    {/* Amenities */}
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Amenities</h4>
+                      <div className="flex flex-wrap gap-1">
+                        {hotel.amenities.slice(0, 2).map((amenity) => (
+                          <Badge key={amenity} variant="secondary" className="text-xs">
+                            {amenity}
+                          </Badge>
+                        ))}
+                        {hotel.amenities.length > 2 && (
+                          <Badge variant="secondary" className="text-xs">
+                            +{hotel.amenities.length - 2} mehr
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* Price and Actions */}
+                    <div className="flex items-center justify-between pt-4 border-t">
+                      <div className="text-sm font-semibold text-primary">{hotel.priceRange}</div>
                       <div className="flex gap-2">
                         <Button 
                           size="sm" 
                           variant="outline"
                           onClick={() => handleHotelShare(hotel)}
+                          className="gap-1"
                         >
-                          <Share size={16} />
+                          <Share size={14} />
+                          <span className="hidden sm:inline">Teilen</span>
                         </Button>
                         <Button 
                           size="sm"
                           onClick={() => handleBooking(hotel)}
+                          className="gap-1"
                         >
                           Buchen
                         </Button>
