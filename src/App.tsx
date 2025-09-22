@@ -20,7 +20,9 @@ import { VirtualTourComponent } from '@/components/VirtualTourComponent'
 import { EquipmentDatabaseComponent } from '@/components/EquipmentDatabaseComponent'
 import { ChallengeSystemComponent } from '@/components/ChallengeSystemComponent'
 import { LiveDataIndicator } from '@/components/LiveDataIndicator'
+import { DailyCountryBanner } from '@/components/DailyCountryBanner'
 import { useHotelSearch } from '@/hooks/useHotelSearch'
+import { getTodaysSearchParams } from '@/utils/countryRotation'
 import { Hotel, User } from '@/types/hotel'
 
 function App() {
@@ -45,19 +47,12 @@ function App() {
     }
   }, [searchError])
 
-  // Load initial hotels on first visit
+  // Load initial hotels on first visit - use today's featured country
   useEffect(() => {
     if (hotels.length === 0 && !searchQuery) {
-      // Load demo data for today's picks
-      const today = new Date()
-      const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
-      
-      searchHotels({
-        location: '',
-        checkin: today.toISOString().split('T')[0],
-        checkout: tomorrow.toISOString().split('T')[0],
-        guests: 1
-      })
+      // Load hotels from today's featured country
+      const todaysParams = getTodaysSearchParams()
+      searchHotels(todaysParams)
     }
   }, [hotels.length, searchQuery, searchHotels])
 
@@ -118,6 +113,41 @@ function App() {
       checkout: filters?.checkOut || tomorrow.toISOString().split('T')[0],
       guests: filters?.guests || 1,
       currency: 'EUR'
+    }
+  }
+
+  // Handle country search from daily country banner
+  const handleCountrySearch = async (destId: number, countryName: string) => {
+    try {
+      toast.info(`🌍 Lade Hotels aus ${countryName}...`)
+      
+      const today = new Date()
+      const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      
+      await searchHotels({
+        location: '',
+        checkin: today.toISOString().split('T')[0],
+        checkout: tomorrow.toISOString().split('T')[0],
+        guests: 1,
+        currency: 'EUR',
+        destId,
+        countryName
+      })
+      
+      if (hotels.length > 0) {
+        const realTimeCount = hotels.filter(h => h.realTimeData).length
+        const avgScore = (hotels.reduce((acc, h) => acc + h.gymScore, 0) / hotels.length).toFixed(1)
+        
+        toast.success(`🎯 ${hotels.length} Hotels in ${countryName} gefunden! ${realTimeCount > 0 ? `${realTimeCount} mit Live-Daten` : 'Demo-Daten'} • Ø Gym Score: ${avgScore}/5`)
+        
+        // Award points for exploring new countries
+        setUserPoints((prev) => (prev || 0) + 10)
+        setTimeout(() => {
+          toast.success(`🎉 +10 Punkte für ${countryName} Entdeckung!`)
+        }, 1000)
+      }
+    } catch (error) {
+      toast.error(`❌ Fehler beim Laden der Hotels aus ${countryName}`)
     }
   }
 
@@ -421,6 +451,12 @@ function App() {
           <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
             Entdecke Unterkünfte, die zu deinem Fitness-Lifestyle passen
           </p>
+          
+          {/* Daily Country Banner */}
+          <DailyCountryBanner 
+            onCountrySearch={handleCountrySearch}
+            className="mb-8"
+          />
           
           {/* AI Search Container */}
           <AISearchComponent
@@ -766,6 +802,9 @@ function App() {
               <p className="text-sm text-muted-foreground">
                 Premium Hotel-Discovery für fitness-orientierte Reisende
               </p>
+              <p className="text-xs text-muted-foreground">
+                Als Affiliate-Partner verdienen wir an qualifizierten Buchungen.
+              </p>
             </div>
             <div className="space-y-4">
               <h4 className="font-medium">Entdecken</h4>
@@ -793,7 +832,11 @@ function App() {
             </div>
           </div>
           <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-            © 2024 GymResorts. Alle Rechte vorbehalten.
+            <p>© 2024 GymResorts. Alle Rechte vorbehalten.</p>
+            <p className="mt-2 text-xs">
+              Powered by Commission Junction Affiliate Network. 
+              Preise können variieren und sind ohne Gewähr.
+            </p>
           </div>
         </div>
       </footer>

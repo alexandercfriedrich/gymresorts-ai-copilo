@@ -50,4 +50,6 @@ export interface BookingSearchParams {
   guests: number
   rooms?: number
   currency?: string
+  destId?: number
+  countryName?: string
 }

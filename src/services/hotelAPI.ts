@@ -22,6 +22,8 @@ interface BookingSearchParams {
   guests: number
   rooms?: number
   currency?: string
+  destId?: number
+  countryName?: string
 }
 
 interface BookingAPIHotel {
@@ -132,7 +134,15 @@ export class HotelAPIService {
 
     try {
       const searchUrl = new URL(BOOKING_API_CONFIG.baseUrl)
-      searchUrl.searchParams.append('ss', params.location)
+      
+      // Use destination ID if provided, otherwise use location search
+      if (params.destId) {
+        searchUrl.searchParams.append('dest_id', params.destId.toString())
+        searchUrl.searchParams.append('dest_type', 'country')
+      } else {
+        searchUrl.searchParams.append('ss', params.location)
+      }
+      
       searchUrl.searchParams.append('checkin_date', params.checkin)
       searchUrl.searchParams.append('checkout_date', params.checkout)
       searchUrl.searchParams.append('group_adults', params.guests.toString())
@@ -389,7 +399,40 @@ export class HotelAPIService {
     // Simulate API delay for realism
     await new Promise(resolve => setTimeout(resolve, 500))
 
-    const baseHotels: Omit<Hotel, 'priceRange'>[] = [
+    // Get country-specific hotels if destId is provided
+    const allHotels = this.getAllEuropeanHotels()
+    
+    // Filter by country if destId is provided
+    if (params.destId && params.countryName) {
+      const countryHotels = allHotels.filter(hotel => 
+        hotel.location.includes(params.countryName!)
+      )
+      if (countryHotels.length > 0) {
+        return this.enhanceHotelsWithPricing(countryHotels, params)
+      }
+    }
+
+    // Filter based on location if specified
+    if (params.location) {
+      const filtered = allHotels.filter(hotel => 
+        hotel.location.toLowerCase().includes(params.location.toLowerCase())
+      )
+      if (filtered.length > 0) {
+        return this.enhanceHotelsWithPricing(filtered, params)
+      }
+    }
+
+    // Return a mix of hotels from different countries
+    const selectedHotels = this.getRandomHotelsFromDifferentCountries(allHotels, 6)
+    return this.enhanceHotelsWithPricing(selectedHotels, params)
+  }
+
+  /**
+   * Get all European hotels data
+   */
+  private getAllEuropeanHotels(): Omit<Hotel, 'priceRange' | 'realTimeData'>[] {
+    return [
+      // Germany
       {
         id: 'ritz-berlin-001',
         name: 'The Ritz-Carlton Berlin',
@@ -422,74 +465,232 @@ export class HotelAPIService {
         address: 'Neuer Jungfernstieg 9-14, 20354 Hamburg',
         coordinates: { lat: 53.5511, lng: 9.9937 }
       },
+      
+      // France
       {
-        id: 'boutique-munich-003',
-        name: 'Boutique Hotel Munich',
-        location: 'München, Deutschland',
-        gymScore: 4.4,
-        starRating: 4,
-        description: 'Modernes Boutique Hotel mit kompaktem aber hochwertigem Gym und Rooftop Yoga-Deck.',
-        imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=300&fit=crop',
-        equipment: ['Matrix Equipment', 'Functional Training', 'Kettlebells', 'Boxing Equipment', 'Stretching Area'],
-        amenities: ['Rooftop Deck', 'Yoga Classes', 'Recovery Zone', 'Bike Rental', 'Wellness Lounge'],
-        affiliateUrl: 'https://www.booking.com/hotel/de/boutique-munich.html?aid=gymresorts',
-        reviewScore: 8.7,
-        reviewWord: 'Sehr gut',
-        address: 'Maximilianstraße 15, 80539 München',
-        coordinates: { lat: 48.1351, lng: 11.5820 }
-      },
-      {
-        id: 'business-frankfurt-004',
-        name: 'Business Hotel Frankfurt',
-        location: 'Frankfurt, Deutschland',
-        gymScore: 4.2,
-        starRating: 4,
-        description: 'Geschäftshotel mit 24/7 Fitness Center, perfekt für busy Professionals mit flexiblen Trainingszeiten.',
-        imageUrl: 'https://images.unsplash.com/photo-1562790351-d273a961e0e9?w=400&h=300&fit=crop',
-        equipment: ['Precor Machines', 'Running Track', 'Business Lounge Gym', 'Express Equipment', 'Mobile Apps'],
-        amenities: ['24/7 Access', 'Express Workouts', 'Locker Service', 'Towel Service', 'Water Station'],
-        affiliateUrl: 'https://www.booking.com/hotel/de/business-frankfurt.html?aid=gymresorts',
-        reviewScore: 8.3,
-        reviewWord: 'Sehr gut',
-        address: 'Kaiserstraße 56, 60329 Frankfurt am Main',
-        coordinates: { lat: 50.1109, lng: 8.6821 }
-      },
-      {
-        id: 'crossfit-cologne-005',
-        name: 'CrossFit Resort Cologne',
-        location: 'Köln, Deutschland',
+        id: 'plaza-athenee-paris-003',
+        name: 'Hôtel Plaza Athénée',
+        location: 'Paris, Frankreich',
         gymScore: 4.9,
-        starRating: 4,
-        description: 'Einzigartiges Hotel mit vollwertigem CrossFit Box, Olympic Lifting Platform und funktionalem Training.',
-        imageUrl: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=300&fit=crop',
-        equipment: ['CrossFit Box', 'Olympic Platform', 'Pull-up Rigs', 'Assault Bikes', 'Kettlebell Collection'],
-        amenities: ['CrossFit Classes', 'Nutrition Coaching', 'Recovery Suite', 'Massage Therapy', 'Meal Prep'],
-        affiliateUrl: 'https://www.booking.com/hotel/de/crossfit-cologne.html?aid=gymresorts',
-        reviewScore: 9.1,
-        reviewWord: 'Ausgezeichnet',
-        address: 'Deutzer Freiheit 22, 50679 Köln',
-        coordinates: { lat: 50.9375, lng: 6.9603 }
+        starRating: 5,
+        description: 'Legendary Parisian palace with ultra-modern Dior Institut spa and high-tech fitness facilities.',
+        imageUrl: 'https://images.unsplash.com/photo-1549294413-26f195200c16?w=400&h=300&fit=crop',
+        equipment: ['Dior Equipment', 'Hydro-Training', 'Recovery Tech', 'Personal Studios', 'Wellness Tech'],
+        amenities: ['Dior Institut', 'Luxury Spa', 'Personal Chef', 'Michelin Dining', 'Concierge Fitness'],
+        affiliateUrl: 'https://www.booking.com/hotel/fr/plaza-athenee-paris.html?aid=gymresorts',
+        reviewScore: 9.5,
+        reviewWord: 'Exceptionnel',
+        address: '25 Avenue Montaigne, 75008 Paris',
+        coordinates: { lat: 48.8656, lng: 2.3025 }
       },
+      
+      // Italy
       {
-        id: 'spa-vienna-006',
-        name: 'Luxury Spa Hotel Vienna',
-        location: 'Wien, Österreich',
+        id: 'belmond-rome-004',
+        name: 'Belmond Hotel Splendido',
+        location: 'Portofino, Italien',
         gymScore: 4.7,
         starRating: 5,
-        description: 'Luxuriöser Wellness-Tempel mit High-End Gym, Spa-Integration und ganzheitlichem Fitness-Konzept.',
+        description: 'Clifftop luxury with panoramic Mediterranean views and exclusive wellness facilities.',
+        imageUrl: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=400&h=300&fit=crop',
+        equipment: ['Outdoor Gym', 'Sea View Yoga', 'Pilates Pavilion', 'Running Trails', 'Water Sports'],
+        amenities: ['Infinity Pool', 'Mediterranean Spa', 'Private Beach', 'Yoga Deck', 'Wellness Cuisine'],
+        affiliateUrl: 'https://www.booking.com/hotel/it/belmond-splendido.html?aid=gymresorts',
+        reviewScore: 9.3,
+        reviewWord: 'Eccezionale',
+        address: 'Salita Baratta 16, 16034 Portofino',
+        coordinates: { lat: 44.3030, lng: 9.2097 }
+      },
+      
+      // Spain
+      {
+        id: 'ritz-madrid-005',
+        name: 'Hotel Ritz Madrid',
+        location: 'Madrid, Spanien',
+        gymScore: 4.6,
+        starRating: 5,
+        description: 'Historic grandeur meets modern wellness with sophisticated fitness facilities and royal spa.',
+        imageUrl: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=400&h=300&fit=crop',
+        equipment: ['Royal Fitness', 'Classical Training', 'Modern Cardio', 'Personal Suites', 'Recovery Lounge'],
+        amenities: ['Royal Spa', 'Garden Wellness', 'Michelin Restaurants', 'Butler Service', 'Luxury Transport'],
+        affiliateUrl: 'https://www.booking.com/hotel/es/ritz-madrid.html?aid=gymresorts',
+        reviewScore: 9.1,
+        reviewWord: 'Excelente',
+        address: 'Plaza de la Lealtad 5, 28014 Madrid',
+        coordinates: { lat: 40.4168, lng: -3.6945 }
+      },
+      
+      // Portugal
+      {
+        id: 'vila-joya-algarve-006',
+        name: 'Vila Joya Boutique Resort',
+        location: 'Algarve, Portugal',
+        gymScore: 4.4,
+        starRating: 5,
+        description: 'Clifftop paradise with beachfront fitness facilities and holistic wellness experiences.',
+        imageUrl: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400&h=300&fit=crop',
+        equipment: ['Beach Gym', 'Ocean Yoga', 'Cliff Running', 'Water Training', 'Sunset Workouts'],
+        amenities: ['Beach Access', 'Cliff Spa', 'Michelin Dining', 'Helicopter Pad', 'Private Beaches'],
+        affiliateUrl: 'https://www.booking.com/hotel/pt/vila-joya-algarve.html?aid=gymresorts',
+        reviewScore: 9.0,
+        reviewWord: 'Excelente',
+        address: 'Estrada da Galé, 8200-416 Albufeira',
+        coordinates: { lat: 37.0871, lng: -8.2473 }
+      },
+      
+      // Netherlands
+      {
+        id: 'conservatorium-amsterdam-007',
+        name: 'Conservatorium Hotel',
+        location: 'Amsterdam, Niederlande',
+        gymScore: 4.5,
+        starRating: 5,
+        description: 'Contemporary design hotel with innovative fitness concepts and urban wellness solutions.',
+        imageUrl: 'https://images.unsplash.com/photo-1551918120-9739cb430c6d?w=400&h=300&fit=crop',
+        equipment: ['Tech-Enhanced Equipment', 'Virtual Reality Fitness', 'Urban Training', 'Bike Systems', 'Smart Mirrors'],
+        amenities: ['Design Spa', 'Rooftop Wellness', 'Art Gallery', 'Museum District', 'Canal Views'],
+        affiliateUrl: 'https://www.booking.com/hotel/nl/conservatorium-amsterdam.html?aid=gymresorts',
+        reviewScore: 8.8,
+        reviewWord: 'Uitstekend',
+        address: 'Van Baerlestraat 27, 1071 AN Amsterdam',
+        coordinates: { lat: 52.3579, lng: 4.8826 }
+      },
+      
+      // Austria
+      {
+        id: 'sacher-wien-008',
+        name: 'Hotel Sacher Wien',
+        location: 'Wien, Österreich',
+        gymScore: 4.3,
+        starRating: 5,
+        description: 'Imperial elegance with traditional wellness and modern fitness in the heart of Vienna.',
         imageUrl: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop',
-        equipment: ['HUR Equipment', 'Aqua Fitness', 'Wellness Technology', 'Recovery Tools', 'Biometric Analysis'],
-        amenities: ['Medical Spa', 'Thermal Baths', 'Physiotherapy', 'Nutrition Consultation', 'Sleep Optimization'],
-        affiliateUrl: 'https://www.booking.com/hotel/at/luxury-spa-vienna.html?aid=gymresorts',
+        equipment: ['Imperial Fitness', 'Classical Training', 'Viennese Wellness', 'Personal Training', 'Royal Equipment'],
+        amenities: ['Imperial Spa', 'Original Sachertorte', 'Opera Views', 'Concierge Service', 'Cultural Access'],
+        affiliateUrl: 'https://www.booking.com/hotel/at/sacher-wien.html?aid=gymresorts',
+        reviewScore: 9.2,
+        reviewWord: 'Ausgezeichnet',
+        address: 'Philharmoniker Str. 4, 1010 Wien',
+        coordinates: { lat: 48.2041, lng: 16.3674 }
+      },
+      
+      // Switzerland
+      {
+        id: 'kulm-st-moritz-009',
+        name: 'Kulm Hotel St. Moritz',
+        location: 'St. Moritz, Schweiz',
+        gymScore: 4.8,
+        starRating: 5,
+        description: 'Alpine luxury with mountain fitness experiences and high-altitude training facilities.',
+        imageUrl: 'https://images.unsplash.com/photo-1551524164-6cf2ac4e7b6e?w=400&h=300&fit=crop',
+        equipment: ['Alpine Training', 'Altitude Equipment', 'Ski Fitness', 'Mountain Gear', 'Swiss Precision'],
+        amenities: ['Alpine Spa', 'Ski Access', 'Mountain Views', 'Michelin Dining', 'Helicopter Tours'],
+        affiliateUrl: 'https://www.booking.com/hotel/ch/kulm-st-moritz.html?aid=gymresorts',
         reviewScore: 9.4,
         reviewWord: 'Außergewöhnlich',
-        address: 'Kärntner Ring 8, 1010 Wien',
-        coordinates: { lat: 48.2082, lng: 16.3738 }
+        address: 'Via Veglia 18, 7500 St. Moritz',
+        coordinates: { lat: 46.4983, lng: 9.8367 }
+      },
+      
+      // Greece
+      {
+        id: 'blue-palace-crete-010',
+        name: 'Blue Palace Resort',
+        location: 'Kreta, Griechenland',
+        gymScore: 4.6,
+        starRating: 5,
+        description: 'Aegean paradise with beachfront wellness and Mediterranean fitness experiences.',
+        imageUrl: 'https://images.unsplash.com/photo-1544564567-94f9e5eb42c5?w=400&h=300&fit=crop',
+        equipment: ['Beach Fitness', 'Aegean Yoga', 'Water Sports', 'Outdoor Training', 'Sunset Sessions'],
+        amenities: ['Thalasso Spa', 'Private Beaches', 'Greek Cuisine', 'Boat Access', 'Island Excursions'],
+        affiliateUrl: 'https://www.booking.com/hotel/gr/blue-palace-crete.html?aid=gymresorts',
+        reviewScore: 9.0,
+        reviewWord: 'Εξαιρετικό',
+        address: 'Plaka, Elounda, 72053 Crete',
+        coordinates: { lat: 35.2583, lng: 25.7408 }
+      },
+      
+      // Norway
+      {
+        id: 'hotel-union-geiranger-011',
+        name: 'Hotel Union Øye',
+        location: 'Geiranger, Norwegen',
+        gymScore: 4.2,
+        starRating: 4,
+        description: 'Historic fjord hotel with Nordic wellness traditions and mountain fitness adventures.',
+        imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
+        equipment: ['Nordic Training', 'Fjord Fitness', 'Mountain Equipment', 'Hiking Gear', 'Wellness Tech'],
+        amenities: ['Fjord Spa', 'Mountain Hiking', 'Nordic Cuisine', 'Boat Tours', 'Aurora Viewing'],
+        affiliateUrl: 'https://www.booking.com/hotel/no/union-oye.html?aid=gymresorts',
+        reviewScore: 8.7,
+        reviewWord: 'Utmerket',
+        address: 'Union Øye, 6216 Geiranger',
+        coordinates: { lat: 62.1049, lng: 7.2050 }
+      },
+      
+      // Sweden
+      {
+        id: 'icehotel-kiruna-012',
+        name: 'ICEHOTEL Kiruna',
+        location: 'Kiruna, Schweden',
+        gymScore: 4.0,
+        starRating: 4,
+        description: 'Unique ice hotel with arctic fitness experiences and extreme wellness adventures.',
+        imageUrl: 'https://images.unsplash.com/photo-1480951557317-0b9dede56c6c?w=400&h=300&fit=crop',
+        equipment: ['Arctic Training', 'Ice Bath Therapy', 'Snow Sports', 'Cold Exposure', 'Survival Fitness'],
+        amenities: ['Ice Bar', 'Aurora Views', 'Dog Sledding', 'Ice Sculpting', 'Reindeer Tours'],
+        affiliateUrl: 'https://www.booking.com/hotel/se/icehotel-kiruna.html?aid=gymresorts',
+        reviewScore: 8.5,
+        reviewWord: 'Utmärkt',
+        address: 'Marknadsvägen 63, 981 91 Jukkasjärvi',
+        coordinates: { lat: 67.8558, lng: 20.6083 }
       }
     ]
+  }
 
-    // Generate realistic pricing based on search parameters
-    const enhancedHotels = baseHotels.map(hotel => {
+  /**
+   * Get random hotels from different countries
+   */
+  private getRandomHotelsFromDifferentCountries(hotels: any[], count: number): any[] {
+    const countryGroups = new Map<string, any[]>()
+    
+    // Group hotels by country
+    hotels.forEach(hotel => {
+      const country = hotel.location.split(', ')[1]
+      if (!countryGroups.has(country)) {
+        countryGroups.set(country, [])
+      }
+      countryGroups.get(country)!.push(hotel)
+    })
+    
+    const selectedHotels: any[] = []
+    const countries = Array.from(countryGroups.keys())
+    
+    // Select one hotel from each country until we reach the desired count
+    for (let i = 0; i < count && countries.length > 0; i++) {
+      const countryIndex = i % countries.length
+      const country = countries[countryIndex]
+      const countryHotels = countryGroups.get(country)!
+      
+      if (countryHotels.length > 0) {
+        const randomIndex = Math.floor(Math.random() * countryHotels.length)
+        selectedHotels.push(countryHotels.splice(randomIndex, 1)[0])
+        
+        // Remove country if no more hotels
+        if (countryHotels.length === 0) {
+          countries.splice(countryIndex, 1)
+        }
+      }
+    }
+    
+    return selectedHotels
+  }
+
+  /**
+   * Enhance hotels with pricing and real-time data status
+   */
+  private enhanceHotelsWithPricing(hotels: any[], params: BookingSearchParams): Hotel[] {
+    return hotels.map(hotel => {
       const basePrice = this.calculateRealisticPrice(hotel, params)
       const maxPrice = Math.round(basePrice * 1.4)
       
@@ -499,16 +700,6 @@ export class HotelAPIService {
         realTimeData: false // Mark as demo data
       }
     })
-
-    // Filter based on location if specified
-    if (params.location) {
-      const filtered = enhancedHotels.filter(hotel => 
-        hotel.location.toLowerCase().includes(params.location.toLowerCase())
-      )
-      return filtered.length > 0 ? filtered : enhancedHotels.slice(0, 3)
-    }
-
-    return enhancedHotels
   }
 
   /**

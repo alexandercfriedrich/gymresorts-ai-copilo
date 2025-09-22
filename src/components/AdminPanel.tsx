@@ -23,6 +23,7 @@ import {
   ArrowLeft
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { CountryRotationInfo } from '@/components/CountryRotationInfo'
 
 interface Hotel {
   id: string
@@ -423,38 +424,42 @@ export function AdminPanel({ onBack }: { onBack?: () => void }) {
               </Card>
             </div>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Top Performing Hotels</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {(hotels || []).slice(0, 5).map((hotel, index) => (
-                    <div key={hotel.id} className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-sm font-semibold">
-                          {index + 1}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Top Performing Hotels</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {(hotels || []).slice(0, 5).map((hotel, index) => (
+                      <div key={hotel.id} className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-sm font-semibold">
+                            {index + 1}
+                          </div>
+                          <div>
+                            <p className="font-medium">{hotel.name}</p>
+                            <p className="text-sm text-muted-foreground">{hotel.location}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium">{hotel.name}</p>
-                          <p className="text-sm text-muted-foreground">{hotel.location}</p>
+                        <div className="flex items-center gap-4 text-sm">
+                          <div className="text-right">
+                            <p className="font-medium">{hotel.gymScore}</p>
+                            <p className="text-muted-foreground">Gym Score</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-medium">€{(Math.random() * 500 + 100).toFixed(0)}</p>
+                            <p className="text-muted-foreground">Revenue</p>
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4 text-sm">
-                        <div className="text-right">
-                          <p className="font-medium">{hotel.gymScore}</p>
-                          <p className="text-muted-foreground">Gym Score</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-medium">€{(Math.random() * 500 + 100).toFixed(0)}</p>
-                          <p className="text-muted-foreground">Revenue</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <CountryRotationInfo />
+            </div>
           </TabsContent>
 
           <TabsContent value="hotels" className="space-y-6">
