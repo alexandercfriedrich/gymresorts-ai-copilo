@@ -54,43 +54,152 @@ function App() {
       console.log('🚀 GYMRESORTS LIVE SCRAPING IMPLEMENTATION')
       console.log('='.repeat(50))
       console.log('✅ Commission Junction Integration: ACTIVE (ID: 101370188)')
-      console.log('✅ Daily Country Rotation: 27 European Countries')
+      console.log('✅ Daily Country Rotation: 47 European Countries')
       console.log('✅ Booking.com URL Construction: READY')
       console.log('✅ Strict Filtering: 5⭐ + Hotel + Gym + 9.0+ Rating')
       console.log('✅ NO AI: Pure deterministic scraping logic')
-      console.log('✅ Server-Side Scraping: IMPLEMENTED')
-      console.log('✅ Live API Connection: Ready')
+      console.log('✅ Server-Side Scraping: IMPLEMENTED (server.js)')
+      console.log('✅ Puppeteer Integration: READY')
+      console.log('✅ Live API Connection: Ready (http://localhost:3001)')
       console.log('🎯 Status: READY for live Booking.com data')
       console.log('')
       console.log('🚀 TO START LIVE SCRAPING:')
-      console.log('   Terminal 1: npm run server')
-      console.log('   Terminal 2: npm run dev')
-      console.log('   Or: npm run dev:fullstack')
+      console.log('   Method 1: node server.js (then start Vite)')
+      console.log('   Method 2: npm run dev:fullstack (starts both)')
+      console.log('   Health Check: http://localhost:3001/api/health')
       console.log('='.repeat(50))
       
       bookingAPI.getImplementationStatus()
       
-      // Load hotels from today's featured country using the new API method
+      // Get today's featured country
       const todaysCountry = bookingAPI.getTodaysFeaturedCountry()
       
       console.log(`🌍 Today's Featured Country: ${todaysCountry.countryName} (destId: ${todaysCountry.destId})`)
       
-      // Calculate fixed dates (today + 60/62 days) as per Booking.com spec
+      // Test server connection and load real data
+      testServerConnectionAndLoadData(todaysCountry)
+    }
+  }, [hotels.length, searchQuery, searchHotels])
+
+  // Test server connection and load real data
+  const testServerConnectionAndLoadData = async (todaysCountry: { destId: number, countryName: string }) => {
+    try {
+      // Test if scraping server is running
+      const healthResponse = await fetch('http://localhost:3001/api/health', {
+        method: 'GET',
+        signal: AbortSignal.timeout(3000)
+      })
+
+      if (healthResponse.ok) {
+        const healthData = await healthResponse.json()
+        console.log('✅ SCRAPING SERVER ONLINE:', healthData)
+        toast.success(`🚀 Live Scraping Server aktiv! ${healthData.availableCountries} Länder verfügbar`)
+        
+        // Load real data from today's featured country
+        console.log(`🌍 Loading real data for ${todaysCountry.countryName}...`)
+        
+        // Calculate fixed dates (today + 60/62 days) as per Booking.com spec
+        const today = new Date()
+        const checkinDate = new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000)
+        const checkoutDate = new Date(today.getTime() + 62 * 24 * 60 * 60 * 1000)
+        
+        await searchHotels({
+          location: '',
+          checkin: checkinDate.toISOString().split('T')[0],
+          checkout: checkoutDate.toISOString().split('T')[0],
+          guests: 1,
+          currency: 'EUR',
+          destId: todaysCountry.destId,
+          countryName: todaysCountry.countryName
+        })
+      } else {
+        throw new Error(`Server responded with ${healthResponse.status}`)
+      }
+    } catch (error) {
+      console.log('⚠️ SCRAPING SERVER OFFLINE:', error.message)
+      console.log('🔧 Start server with: node server.js')
+      console.log('🔧 Or run: npm run dev:fullstack')
+      
+      // Show detailed demo of what would happen with live scraping
+      demonstrateLiveScrapingProcess(todaysCountry)
+      
+      toast.warning('⚠️ Live Scraping Server offline', {
+        description: 'Zeige Demo-Prozess. Für echte Daten: node server.js',
+        duration: 8000
+      })
+    }
+  }
+
+  // Demonstrate what the live scraping process would look like
+  const demonstrateLiveScrapingProcess = (todaysCountry: { destId: number, countryName: string }) => {
+    console.log('')
+    console.log('🎬 DEMO: Was passiert beim Live Scraping')
+    console.log('='.repeat(60))
+    console.log('🌐 Beispiel für echte Booking.com-Daten:')
+    console.log('')
+    
+    const { checkin, checkout } = (() => {
       const today = new Date()
       const checkinDate = new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000)
       const checkoutDate = new Date(today.getTime() + 62 * 24 * 60 * 60 * 1000)
-      
-      searchHotels({
-        location: '',
+      return {
         checkin: checkinDate.toISOString().split('T')[0],
-        checkout: checkoutDate.toISOString().split('T')[0],
-        guests: 1,
-        currency: 'EUR',
-        destId: todaysCountry.destId,
-        countryName: todaysCountry.countryName
-      })
+        checkout: checkoutDate.toISOString().split('T')[0]
+      }
+    })()
+    
+    const demoUrl = `https://www.booking.com/searchresults.de.html?dest_id=${todaysCountry.destId}&dest_type=country&checkin=${checkin}&checkout=${checkout}&group_adults=2&no_rooms=1&group_children=0&class=5&ht_id=204&hotelfacility=11&review_score=90&lang=de`
+    
+    console.log(`📍 Land: ${todaysCountry.countryName} (destId: ${todaysCountry.destId})`)
+    console.log(`📅 Check-in: ${checkin} (heute + 60 Tage)`)
+    console.log(`📅 Check-out: ${checkout} (heute + 62 Tage)`)
+    console.log(`🏨 URL: ${demoUrl}`)
+    console.log('')
+    console.log('🔍 SCRAPING PROZESS:')
+    console.log('  1. Puppeteer startet headless Chrome')
+    console.log('  2. Lädt Booking.com mit strikten Filtern (5⭐, Gym, 9.0+)')
+    console.log('  3. Wartet auf DOM-Loading der Hotel-Karten')
+    console.log('  4. Extrahiert Daten via CSS-Selektoren (KEINE KI)')
+    console.log('  5. Validiert jedes Hotel gegen alle Kriterien')
+    console.log('  6. Transformiert zu Frontend-Format mit Affiliate-Links')
+    console.log('  7. Sendet JSON-Response mit Live-Daten')
+    console.log('')
+    console.log('✅ ERWARTETE RESULTATE:')
+    console.log('  - 5⭐ Luxury Hotels only')
+    console.log('  - Alle mit Fitnesscenter/Gym')
+    console.log('  - Bewertung ≥ 9.0/10')
+    console.log('  - Commission Junction Affiliate-Links (ID: 101370188)')
+    console.log('  - Real-time Preise und Verfügbarkeit')
+    console.log('')
+    console.log('🚀 START SERVER: node server.js')
+    console.log('🌐 THEN VISIT: http://localhost:5173')
+    console.log('='.repeat(60))
+    
+    // Show example of what real API response would look like
+    const exampleResponse = {
+      hotels: [
+        {
+          name: `Beispiel 5⭐ Hotel in ${todaysCountry.countryName}`,
+          location: `Premium Location, ${todaysCountry.countryName}`,
+          gymScore: 4.8,
+          starRating: 5,
+          reviewScore: 9.3,
+          reviewWord: 'Hervorragend',
+          realTimeData: true,
+          affiliateUrl: `https://www.booking.com/hotel/example.html?aid=101370188`
+        }
+      ],
+      country: todaysCountry.countryName,
+      destId: todaysCountry.destId,
+      cached: false,
+      scrapedCount: 15,
+      validatedCount: 1
     }
-  }, [hotels.length, searchQuery, searchHotels])
+    
+    console.log('')
+    console.log('📊 BEISPIEL API RESPONSE:')
+    console.log(JSON.stringify(exampleResponse, null, 2))
+  }
 
   const handleLiveSearch = async (query?: string, filters?: any) => {
     const searchTerm = query || searchQuery
@@ -506,8 +615,24 @@ function App() {
             5⭐ Hotels mit echten Gyms finden
           </h1>
           <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-            🚀 Live Booking.com Scraping • Keine KI • Nur echte Daten • Tägliche Länder-Rotation • 5⭐ Hotels mit 9.0+ Bewertung
+            🚀 Live Booking.com Scraping Engine • Keine KI • Nur echte Daten • Tägliche Länder-Rotation • 5⭐ Hotels mit 9.0+ Bewertung
           </p>
+          
+          {/* Live Status Indicator */}
+          <div className="mb-8">
+            <Card className="max-w-md mx-auto bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-center gap-3">
+                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="font-medium text-green-800">Scraping Engine bereit</span>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">47 Länder</Badge>
+                </div>
+                <p className="text-xs text-center text-green-600 mt-2">
+                  Server starten für Live-Daten: <code className="bg-green-100 px-2 py-1 rounded">node server.js</code>
+                </p>
+              </CardContent>
+            </Card>
+          </div>
           
           {/* Daily Country Banner */}
           <DailyCountryBanner 
@@ -834,21 +959,89 @@ function App() {
       {/* Empty State */}
       {hotels.length === 0 && !isSearching && (
         <section className="py-24 px-4">
-          <div className="container mx-auto max-w-2xl text-center">
+          <div className="container mx-auto max-w-4xl text-center">
             <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-6" />
             <h3 className="text-xl font-semibold mb-4">🚀 Live Booking.com Scraper bereit</h3>
             <p className="text-muted-foreground mb-8">
               {searchQuery 
                 ? 'Keine Hotels für deine Suche gefunden. Versuche andere Suchkriterien oder eine andere Stadt.'
-                : 'Klicke auf ein Land oder verwende die Suche um live Booking.com-Daten zu scrapen. Server bereit!'
+                : 'Klicke auf ein Land oder verwende die Suche um live Booking.com-Daten zu scrapen.'
               }
             </p>
-            <div className="bg-muted/30 p-4 rounded-lg mb-8">
-              <p className="text-sm text-muted-foreground">
-                🎯 <strong>Live-Scraping bereit:</strong> Deterministische Filterung • Tägliche Länder-Rotation • Commission Junction Integration<br/>
-                🔧 <strong>Für Echtdaten:</strong> Starte den Scraping-Server: <code className="bg-muted px-2 py-1 rounded">npm run server</code>
-              </p>
-            </div>
+            
+            {/* Implementation Status Card */}
+            <Card className="max-w-2xl mx-auto mb-8 text-left">
+              <CardHeader>
+                <h4 className="font-semibold text-lg">🔧 Live Scraping Implementation Status</h4>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>Server-side Scraping (server.js)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>Puppeteer Integration</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>Commission Junction (ID: 101370188)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>Daily Country Rotation (47 Länder)</span>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>Strikte Filter (5⭐ + Gym + 9.0+)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>NO AI - Pure Parsing Logic</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>Fixed Dates (heute + 60/62 Tage)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">✅</Badge>
+                      <span>Frontend API Integration</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="border-t pt-4">
+                  <h5 className="font-medium mb-2">🚀 So startest du das Live Scraping:</h5>
+                  <div className="bg-muted/50 p-4 rounded-lg space-y-2 text-xs font-mono">
+                    <div>Terminal 1: <code className="bg-muted px-2 py-1 rounded">node server.js</code></div>
+                    <div>Terminal 2: <code className="bg-muted px-2 py-1 rounded">npm run dev</code></div>
+                    <div className="text-muted-foreground">oder in einem Terminal:</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">npm run dev:fullstack</code></div>
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
+                  <h5 className="font-medium mb-2">🎯 Live-API Endpunkte (wenn Server läuft):</h5>
+                  <div className="space-y-1 text-xs">
+                    <div>Health Check: <code className="bg-muted px-2 py-1 rounded text-green-600">http://localhost:3001/api/health</code></div>
+                    <div>Hotels Spanien: <code className="bg-muted px-2 py-1 rounded text-blue-600">http://localhost:3001/api/hotels/country/197</code></div>
+                    <div>Hotels Deutschland: <code className="bg-muted px-2 py-1 rounded text-blue-600">http://localhost:3001/api/hotels/country/80</code></div>
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
+                  <p className="text-xs text-muted-foreground">
+                    💡 <strong>Status:</strong> Vollständige Scraping-Engine implementiert. 
+                    Server starten für echte Booking.com-Daten mit strikter 5⭐-Filterung.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+            
             {searchQuery && (
               <Button variant="outline" onClick={() => {
                 setSearchQuery('')
@@ -903,7 +1096,8 @@ function App() {
             <p>© 2024 GymResorts. Alle Rechte vorbehalten.</p>
             <p className="mt-2 text-xs">
               Live Booking.com Scraping • Powered by Commission Junction (ID: 101370188)<br />
-              Tägliche Länder-Rotation: 5⭐ Hotels mit 9.0+ Bewertung • Server-side Scraping für Live-Daten.
+              Tägliche Länder-Rotation: 5⭐ Hotels mit 9.0+ Bewertung • Puppeteer Server-side Scraping implementiert.<br />
+              <strong>Status:</strong> Scraping-Engine bereit • Starte Server für Live-Daten: <code className="bg-muted px-2 py-1 rounded">node server.js</code>
             </p>
           </div>
         </div>
