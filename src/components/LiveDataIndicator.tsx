@@ -14,7 +14,6 @@ interface LiveDataIndicatorProps {
 
 export function LiveDataIndicator({ hotels, isLoading, error, className = '' }: LiveDataIndicatorProps) {
   const realTimeCount = hotels.filter(h => h.realTimeData).length
-  const demoCount = hotels.length - realTimeCount
   
   if (isLoading) {
     return (
@@ -23,8 +22,8 @@ export function LiveDataIndicator({ hotels, isLoading, error, className = '' }: 
           <div className="flex items-center gap-3">
             <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full" />
             <div className="text-sm">
-              <div className="font-medium text-blue-900">Live-Daten werden geladen...</div>
-              <div className="text-blue-700">Verbindung zu Hotel-APIs</div>
+              <div className="font-medium text-blue-900">Booking.com wird durchsucht...</div>
+              <div className="text-blue-700">Live-Daten werden abgerufen</div>
             </div>
           </div>
         </CardContent>
@@ -32,24 +31,20 @@ export function LiveDataIndicator({ hotels, isLoading, error, className = '' }: 
     )
   }
 
-  if (error) {
+  if (error || hotels.length === 0) {
     return (
       <Card className={`${className} border-amber-200 bg-amber-50`}>
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <Warning size={16} className="text-amber-600" />
             <div className="text-sm">
-              <div className="font-medium text-amber-900">API vorübergehend nicht verfügbar</div>
-              <div className="text-amber-700">Zeige Demo-Daten mit realistischen Preisen</div>
+              <div className="font-medium text-amber-900">Booking.com API-Integration erforderlich</div>
+              <div className="text-amber-700">Alle Demo-Daten wurden entfernt - Entwickler kontaktieren</div>
             </div>
           </div>
         </CardContent>
       </Card>
     )
-  }
-
-  if (hotels.length === 0) {
-    return null
   }
 
   return (
@@ -68,16 +63,12 @@ export function LiveDataIndicator({ hotels, isLoading, error, className = '' }: 
                   <div className="font-medium text-green-900">
                     {realTimeCount} Hotel{realTimeCount !== 1 ? 's' : ''} mit Live-Daten
                   </div>
-                  {demoCount > 0 && (
-                    <div className="text-green-700">
-                      + {demoCount} Demo-Hotel{demoCount !== 1 ? 's' : ''}
-                    </div>
-                  )}
+                  <div className="text-green-700">Echte Booking.com Preise & Verfügbarkeit</div>
                 </div>
               ) : (
                 <div>
-                  <div className="font-medium text-gray-900">Demo-Daten</div>
-                  <div className="text-gray-700">Realistische Preise & Verfügbarkeit</div>
+                  <div className="font-medium text-gray-900">Keine Hotels gefunden</div>
+                  <div className="text-gray-700">API-Integration erforderlich</div>
                 </div>
               )}
             </div>
@@ -90,9 +81,11 @@ export function LiveDataIndicator({ hotels, isLoading, error, className = '' }: 
                 Live
               </Badge>
             )}
-            <Badge variant="outline" className="text-gray-700 border-gray-300">
-              {hotels.length} Hotel{hotels.length !== 1 ? 's' : ''}
-            </Badge>
+            {hotels.length > 0 && (
+              <Badge variant="outline" className="text-gray-700 border-gray-300">
+                {hotels.length} Hotel{hotels.length !== 1 ? 's' : ''}
+              </Badge>
+            )}
           </div>
         </div>
       </CardContent>

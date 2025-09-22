@@ -67,75 +67,10 @@ export function HotelReviewsComponent({ hotel }: { hotel: Hotel }) {
     equipmentUsed: [] as string[]
   })
 
-  // Mock reviews if none exist
+  // Initialize empty reviews - real data would come from backend
   useState(() => {
     if ((reviews || []).length === 0) {
-      const mockReviews: Review[] = [
-        {
-          id: '1',
-          userId: 'user1',
-          hotelId: hotel.id,
-          username: 'FitnessProMax',
-          userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-          userLevel: 12,
-          gymRating: 4.8,
-          equipmentRating: 4.9,
-          cleanlinessRating: 4.7,
-          spaceRating: 4.6,
-          title: 'Außergewöhnliches Hotel-Gym!',
-          content: 'Dieses Gym hat mich wirklich beeindruckt. Die Technogym-Geräte sind alle neueste Generation und perfekt gewartet. Besonders die freien Gewichte und die funktionale Trainingszone sind top. Das Personal ist sehr hilfsbereit und das Gym war nie überfüllt.',
-          workoutType: 'Krafttraining',
-          equipmentUsed: ['Technogym', 'Free Weights', 'Functional Zone'],
-          visitDate: '2024-01-15',
-          likes: 23,
-          isVerified: true,
-          images: ['https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=300&h=200&fit=crop'],
-          createdAt: '2024-01-16'
-        },
-        {
-          id: '2',
-          userId: 'user2',
-          hotelId: hotel.id,
-          username: 'YogaMaster_Berlin',
-          userAvatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b7c3?w=100&h=100&fit=crop&crop=face',
-          userLevel: 8,
-          gymRating: 4.4,
-          equipmentRating: 4.2,
-          cleanlinessRating: 4.8,
-          spaceRating: 4.3,
-          title: 'Perfekt für Yoga und Stretching',
-          content: 'Das Yoga-Studio mit Blick über die Stadt ist traumhaft. Ausreichend Matten und Props verfügbar. Die Morning-Yoga-Klassen sind sehr zu empfehlen. Einziger Minuspunkt: könnte etwas größer sein.',
-          workoutType: 'Yoga',
-          equipmentUsed: ['Yoga Studio', 'Mats', 'Props'],
-          visitDate: '2024-01-10',
-          likes: 15,
-          isVerified: false,
-          images: [],
-          createdAt: '2024-01-11'
-        },
-        {
-          id: '3',
-          userId: 'user3',
-          hotelId: hotel.id,
-          username: 'BusinessTraveler2024',
-          userAvatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
-          userLevel: 5,
-          gymRating: 4.6,
-          equipmentRating: 4.5,
-          cleanlinessRating: 4.9,
-          spaceRating: 4.4,
-          title: 'Ideal für Geschäftsreisende',
-          content: 'Als häufiger Geschäftsreisender schätze ich den 24/7 Zugang enorm. Kompakt aber vollständig ausgestattet. Cardio-Geräte mit Entertainment-System und schnellem WLAN. Handtücher und Wasser inklusive.',
-          workoutType: 'Cardio',
-          equipmentUsed: ['Cardio Zone', 'Treadmill', 'Entertainment System'],
-          visitDate: '2024-01-08',
-          likes: 8,
-          isVerified: true,
-          images: [],
-          createdAt: '2024-01-09'
-        }
-      ]
-      setReviews(mockReviews)
+      setReviews([])
     }
   })
 

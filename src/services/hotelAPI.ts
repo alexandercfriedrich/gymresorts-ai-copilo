@@ -141,142 +141,26 @@ export class HotelAPIService {
   }
 
   /**
-   * Scrape Booking.com results (simulated - real implementation would need proxy service)
+   * Scrape Booking.com results - REAL IMPLEMENTATION REQUIRED
    */
   private async scrapeBookingResults(destId: number): Promise<BookingHotel[]> {
-    // IMPORTANT: This is a simulation of scraping Booking.com
-    // In a real implementation, you would need:
-    // 1. A proxy service to avoid CORS issues
-    // 2. Server-side scraping to avoid being blocked
-    // 3. Proper handling of Booking.com's anti-scraping measures
+    // IMPORTANT: This method requires a real Booking.com scraping implementation
+    // You need to implement:
+    // 1. Server-side proxy service to avoid CORS
+    // 2. Web scraping with proper headers and user agents
+    // 3. HTML parsing to extract hotel data
+    // 4. Rate limiting and error handling
     
     console.log(`🔍 Searching Booking.com for dest_id: ${destId} (${EUROPEAN_COUNTRIES[destId]})`)
     console.log(`📅 Dates: ${this.getFixedDates().checkin} - ${this.getFixedDates().checkout}`)
     console.log(`🏨 Filters: 5⭐ Hotels, Gym Required, 9.0+ Rating`)
+    console.log(`🚨 REAL API IMPLEMENTATION NEEDED - Currently returns empty results`)
     
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000))
-    
-    // Return simulated results that would come from real scraping
-    return this.getSimulatedBookingResults(destId)
+    // Return empty results until real implementation is added
+    return []
   }
 
-  /**
-   * Get simulated Booking.com results that match the real API structure
-   */
-  private getSimulatedBookingResults(destId: number): BookingHotel[] {
-    const countryName = EUROPEAN_COUNTRIES[destId]
-    const { checkin, checkout } = this.getFixedDates()
-    
-    // Generate 3-8 hotels per country that would realistically exist
-    const hotelCount = 3 + Math.floor(Math.random() * 6)
-    const hotels: BookingHotel[] = []
-    
-    const luxuryHotelNames = [
-      'The Ritz-Carlton', 'Four Seasons', 'Mandarin Oriental', 'Park Hyatt',
-      'The St. Regis', 'Conrad', 'InterContinental', 'Grand Hyatt',
-      'Sofitel', 'Le Meridien', 'Fairmont', 'JW Marriott',
-      'The Luxury Collection', 'W Hotels', 'Edition', 'Autograph Collection'
-    ]
 
-    const gymFacilities = [
-      'Fitness center', 'Gym', 'Wellness center', 'Spa', 'Indoor pool',
-      'Personal trainer', 'Yoga classes', 'Pilates studio', 'Sauna', 'Steam room'
-    ]
-
-    for (let i = 0; i < hotelCount; i++) {
-      const brand = luxuryHotelNames[Math.floor(Math.random() * luxuryHotelNames.length)]
-      const cityName = this.getRandomCityForCountry(countryName)
-      
-      hotels.push({
-        hotel_name: `${brand} ${cityName}`,
-        hotel_id: `hotel_${destId}_${i + 1}`,
-        city: cityName,
-        country: countryName,
-        address: `${brand} Street ${i + 1}, ${cityName}`,
-        class: 5, // Always 5 stars due to our filters
-        review_score: 9.0 + Math.random() * 1.0, // 9.0-10.0 due to our filters
-        review_score_word: 'Ausgezeichnet',
-        review_nr: 500 + Math.floor(Math.random() * 2000),
-        main_photo_url: this.getRandomHotelImage(),
-        photos: [
-          {
-            url_original: this.getRandomHotelImage(),
-            url_max300: this.getRandomHotelImage()
-          }
-        ],
-        facilities: this.getRandomFacilities(gymFacilities),
-        latitude: 50 + Math.random() * 20, // Approximate European coordinates
-        longitude: 0 + Math.random() * 30,
-        price: {
-          price: 300 + Math.floor(Math.random() * 500), // €300-800 range for 5-star
-          currency: 'EUR'
-        },
-        url: this.generateBookingAffiliateURL(`hotel_${destId}_${i + 1}`)
-      })
-    }
-
-    return hotels
-  }
-
-  /**
-   * Get random city for a country
-   */
-  private getRandomCityForCountry(country: string): string {
-    const cityMap: { [country: string]: string[] } = {
-      'Deutschland': ['Berlin', 'München', 'Hamburg', 'Köln', 'Frankfurt', 'Stuttgart'],
-      'Frankreich': ['Paris', 'Lyon', 'Marseille', 'Nice', 'Bordeaux', 'Strasbourg'],
-      'Italien': ['Rom', 'Mailand', 'Florenz', 'Venedig', 'Neapel', 'Bologna'],
-      'Spanien': ['Madrid', 'Barcelona', 'Sevilla', 'Valencia', 'Bilbao', 'Palma'],
-      'Portugal': ['Lissabon', 'Porto', 'Braga', 'Coimbra', 'Funchal', 'Faro'],
-      'Niederlande': ['Amsterdam', 'Rotterdam', 'Den Haag', 'Utrecht', 'Eindhoven', 'Groningen'],
-      'Belgien': ['Brüssel', 'Antwerpen', 'Gent', 'Brügge', 'Leuven', 'Namur'],
-      'Österreich': ['Wien', 'Salzburg', 'Innsbruck', 'Graz', 'Linz', 'Klagenfurt'],
-      'Schweiz': ['Zürich', 'Genf', 'Basel', 'Bern', 'Lausanne', 'St. Moritz'],
-      'Griechenland': ['Athen', 'Thessaloniki', 'Mykonos', 'Santorini', 'Kreta', 'Rhodos']
-    }
-
-    const cities = cityMap[country] || ['Hauptstadt']
-    return cities[Math.floor(Math.random() * cities.length)]
-  }
-
-  /**
-   * Get random hotel image (grayscale fitness-focused)
-   */
-  private getRandomHotelImage(): string {
-    const images = [
-      'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1549294413-26f195200c16?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1551918120-9739cb430c6d?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1551524164-6cf2ac4e7b6e?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1544564567-94f9e5eb42c5?w=400&h=300&fit=crop'
-    ]
-    return images[Math.floor(Math.random() * images.length)]
-  }
-
-  /**
-   * Get random facilities that include gym/fitness
-   */
-  private getRandomFacilities(gymFacilities: string[]): string[] {
-    const allFacilities = [
-      ...gymFacilities,
-      'Free WiFi', 'Restaurant', 'Bar', 'Room service', 'Concierge',
-      'Business center', 'Meeting rooms', 'Laundry service', 'Parking',
-      'Pet friendly', 'Non-smoking rooms', 'Airport shuttle', 'Car rental'
-    ]
-
-    // Always include at least 2 gym-related facilities
-    const selectedGym = gymFacilities.slice(0, 2 + Math.floor(Math.random() * 3))
-    const otherFacilities = allFacilities.filter(f => !gymFacilities.includes(f))
-    const selectedOther = otherFacilities.slice(0, 3 + Math.floor(Math.random() * 4))
-
-    return [...selectedGym, ...selectedOther]
-  }
 
   /**
    * Generate Booking.com affiliate URL with Commission Junction tracking
@@ -431,32 +315,33 @@ export class HotelAPIService {
       let hotels: Hotel[] = []
 
       if (params.destId && EUROPEAN_COUNTRIES[params.destId]) {
-        console.log(`🌍 Fetching hotels from ${EUROPEAN_COUNTRIES[params.destId]} (dest_id: ${params.destId})`)
+        console.log(`🌍 Searching ${EUROPEAN_COUNTRIES[params.destId]} (dest_id: ${params.destId})`)
         
-        // Scrape Booking.com with strict 5-star gym filters
+        // Attempt to scrape Booking.com with strict 5-star gym filters
         const bookingResults = await this.scrapeBookingResults(params.destId)
         
-        // Apply additional filtering to ensure quality
-        const filteredResults = this.filterLuxuryGymHotels(bookingResults)
-        
-        // Transform to our Hotel interface
-        hotels = this.transformBookingData(filteredResults)
-        
-        console.log(`✅ Found ${hotels.length} luxury hotels with gyms in ${EUROPEAN_COUNTRIES[params.destId]}`)
+        if (bookingResults.length === 0) {
+          console.log(`⚠️ No hotels found - Real Booking.com API implementation required`)
+          console.log(`📋 URL would be: ${this.buildBookingURL(params.destId)}`)
+          
+          // Return empty array until real implementation
+          hotels = []
+        } else {
+          // Apply additional filtering to ensure quality
+          const filteredResults = this.filterLuxuryGymHotels(bookingResults)
+          
+          // Transform to our Hotel interface
+          hotels = this.transformBookingData(filteredResults)
+          
+          console.log(`✅ Found ${hotels.length} luxury hotels with gyms in ${EUROPEAN_COUNTRIES[params.destId]}`)
+        }
       } else {
         console.log('🔍 Performing general search (no specific country)')
-        // For general searches, return hotels from multiple countries
-        const randomCountries = this.getRandomCountries(3)
-        
-        for (const destId of randomCountries) {
-          const countryResults = await this.scrapeBookingResults(destId)
-          const filtered = this.filterLuxuryGymHotels(countryResults)
-          const transformed = this.transformBookingData(filtered)
-          hotels.push(...transformed.slice(0, 2)) // 2 hotels per country
-        }
+        console.log('⚠️ Real Booking.com API implementation required for general searches')
+        hotels = []
       }
 
-      // Cache the results
+      // Cache the results (even if empty)
       this.cache.set(cacheKey, {
         data: hotels,
         timestamp: Date.now()
@@ -465,18 +350,11 @@ export class HotelAPIService {
       return hotels
     } catch (error) {
       console.error('❌ Hotel API Error:', error)
-      throw new Error('Fehler beim Laden der Hotel-Daten von Booking.com')
+      throw new Error('Booking.com API-Integration erforderlich - Kontaktiere Entwickler für Live-Daten')
     }
   }
 
-  /**
-   * Get random countries for mixed results
-   */
-  private getRandomCountries(count: number): number[] {
-    const countryIds = Object.keys(EUROPEAN_COUNTRIES).map(Number)
-    const shuffled = countryIds.sort(() => 0.5 - Math.random())
-    return shuffled.slice(0, count)
-  }
+
 
   /**
    * Get today's featured country based on date rotation

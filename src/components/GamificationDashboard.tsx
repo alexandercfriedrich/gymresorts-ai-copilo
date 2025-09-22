@@ -179,59 +179,8 @@ export function GamificationDashboard() {
 
   useEffect(() => {
     if ((leaderboard || []).length === 0) {
-      const mockLeaderboard: LeaderboardUser[] = [
-        {
-          id: 'user1',
-          username: 'GymMasterPro',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-          points: 12450,
-          level: 24,
-          hotelsVisited: 47,
-          reviewsCount: 89,
-          rank: 1
-        },
-        {
-          id: 'user2',
-          username: 'FitnessNomad',
-          avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b7c3?w=100&h=100&fit=crop&crop=face',
-          points: 9870,
-          level: 19,
-          hotelsVisited: 32,
-          reviewsCount: 56,
-          rank: 2
-        },
-        {
-          id: 'current',
-          username: 'FitnessExplorer',
-          avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face',
-          points: userPoints || 0,
-          level: Math.floor((userPoints || 0) / 100) + 1,
-          hotelsVisited: 12,
-          reviewsCount: 8,
-          rank: 3
-        },
-        {
-          id: 'user4',
-          username: 'WellnessTraveler',
-          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
-          points: 6250,
-          level: 12,
-          hotelsVisited: 18,
-          reviewsCount: 23,
-          rank: 4
-        },
-        {
-          id: 'user5',
-          username: 'CrossFitExplorer',
-          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face',
-          points: 4890,
-          level: 9,
-          hotelsVisited: 15,
-          reviewsCount: 19,
-          rank: 5
-        }
-      ]
-      setLeaderboard(mockLeaderboard)
+      // Initialize empty leaderboard - real data would come from backend
+      setLeaderboard([])
     }
   }, [leaderboard, setLeaderboard, userPoints])
 

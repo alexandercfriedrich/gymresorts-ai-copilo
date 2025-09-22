@@ -61,7 +61,7 @@ interface AdminStats {
 }
 
 export function AdminPanel({ onBack }: { onBack?: () => void }) {
-  const [hotels, setHotels] = useKV<Hotel[]>('demo-hotels', [])
+  const [hotels, setHotels] = useKV<Hotel[]>('admin-hotels', [])
   const [settings, setSettings] = useKV<AdminSettings>('admin-settings', {
     bookingAffiliateId: '356980',
     bookingApiKey: '',
