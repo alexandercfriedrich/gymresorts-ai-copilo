@@ -329,7 +329,7 @@ export class BookingAPIService {
   }
 
   /**
-   * Main search method - NO AI, pure scraping logic
+   * Main search method - Connect to real scraping server (NO AI)
    */
   async searchHotels(params: BookingSearchParams): Promise<Hotel[]> {
     if (!params.destId || !EUROPEAN_COUNTRIES[params.destId]) {
@@ -346,45 +346,63 @@ export class BookingAPIService {
     }
 
     try {
-      console.log('🚀 STARTING REAL BOOKING.COM SCRAPING (NO AI)')
+      console.log('🚀 CONNECTING TO LIVE SCRAPING SERVER (NO AI)')
       console.log('='.repeat(60))
+      console.log(`🌍 Country: ${EUROPEAN_COUNTRIES[params.destId]} (destId: ${params.destId})`)
+      console.log(`📅 Dates: ${this.getFixedDates().checkin} - ${this.getFixedDates().checkout}`)
       
-      // STEP 1: Scrape Booking.com results
-      const scrapedData = await this.scrapeBookingResults(params.destId)
+      // STEP 1: Call real scraping server
+      const serverUrl = 'http://localhost:3001'
+      const apiUrl = `${serverUrl}/api/hotels/country/${params.destId}`
       
-      if (scrapedData.length === 0) {
-        console.log('⚠️ IMPLEMENTATION REQUIRED:')
-        console.log('  1. Server-side scraping with Puppeteer/Playwright')
-        console.log('  2. CORS proxy for client-side requests')
-        console.log('  3. Official Booking.com API partnership')
-        console.log('  4. Alternative: Hotel data provider API')
-        
-        // Cache empty result
+      console.log(`📡 Calling scraping API: ${apiUrl}`)
+      
+      const response = await fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        signal: AbortSignal.timeout(60000) // 60 second timeout
+      })
+
+      if (!response.ok) {
+        throw new Error(`Server responded with ${response.status}: ${response.statusText}`)
+      }
+
+      const data = await response.json()
+      
+      console.log(`✅ SERVER RESPONSE:`)
+      console.log(`  Hotels found: ${data.hotels?.length || 0}`)
+      console.log(`  Country: ${data.country}`)
+      console.log(`  Cached: ${data.cached}`)
+      console.log(`  Scraped count: ${data.scrapedCount || 'N/A'}`)
+      console.log(`  Validated count: ${data.validatedCount || 'N/A'}`)
+      
+      if (data.hotels && data.hotels.length > 0) {
+        // Cache the results
         this.cache.set(cacheKey, {
-          data: [],
+          data: data.hotels,
           timestamp: Date.now()
         })
-        
+
+        console.log(`🎯 SUCCESS: ${data.hotels.length} live 5⭐ hotels with gyms loaded`)
+        return data.hotels
+      } else {
+        console.log('⚠️ No hotels found matching strict criteria')
         return []
       }
 
-      // STEP 2: Filter and validate (no AI, pure logic)
-      const hotels = this.transformScrapedData(scrapedData, params.destId)
-      
-      console.log(`✅ REAL SCRAPING RESULT: ${hotels.length} validated 5⭐ hotels with gyms`)
-      console.log('🎯 All filters applied: 5⭐ + Hotel Type + Gym + 9.0+ Rating')
-      
-      // Cache the results
-      this.cache.set(cacheKey, {
-        data: hotels,
-        timestamp: Date.now()
-      })
-
-      return hotels
-
     } catch (error) {
-      console.error('❌ Booking API Error:', error)
-      throw new Error('Booking.com scraping failed - Server-side implementation required')
+      console.error('❌ Live Scraping Error:', error)
+      
+      // Check if server is running
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        console.log('🔧 Server connection failed. Make sure scraping server is running:')
+        console.log('   npm run server')
+        console.log('   or npm run dev:fullstack')
+      }
+      
+      throw new Error(`Live scraping failed: ${error.message}`)
     }
   }
 
@@ -416,23 +434,25 @@ export class BookingAPIService {
    * Log implementation requirements
    */
   getImplementationStatus(): void {
-    console.log('🔧 BOOKING.COM SCRAPING IMPLEMENTATION STATUS:')
+    console.log('🔧 BOOKING.COM LIVE SCRAPING STATUS:')
     console.log('='.repeat(50))
     console.log('✅ URL Building: Complete')
     console.log('✅ Parameter Filtering: Complete (5⭐, Gym, 9.0+)')
     console.log('✅ Data Validation: Complete (No AI)')
     console.log('✅ Affiliate Integration: Complete (CJ)')
     console.log('✅ Daily Country Rotation: Complete')
-    console.log('❌ HTML Scraping: Requires server-side implementation')
-    console.log('❌ CORS Bypass: Requires proxy or server')
+    console.log('✅ Frontend API Integration: Complete')
+    console.log('✅ Server-side Scraping: IMPLEMENTED')
+    console.log('✅ Puppeteer Scraper: Ready')
     console.log('')
-    console.log('🚀 NEXT STEPS FOR LIVE DATA:')
-    console.log('1. Deploy server-side scraping (Node.js + Puppeteer)')
-    console.log('2. Set up CORS proxy endpoint')  
-    console.log('3. Implement rate limiting and error handling')
-    console.log('4. Add monitoring and alerting')
+    console.log('🚀 TO START LIVE SCRAPING:')
+    console.log('1. npm run server (in terminal 1)')
+    console.log('2. npm run dev (in terminal 2)')
+    console.log('3. Or: npm run dev:fullstack (both together)')
     console.log('')
-    console.log('💡 Current Status: Fully functional except scraping engine')
+    console.log('💡 Status: READY FOR LIVE BOOKING.COM DATA')
+    console.log('🎯 Server: http://localhost:3001')
+    console.log('📡 Frontend: http://localhost:5173')
   }
 }
 

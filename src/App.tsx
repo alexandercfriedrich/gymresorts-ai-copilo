@@ -58,8 +58,14 @@ function App() {
       console.log('✅ Booking.com URL Construction: READY')
       console.log('✅ Strict Filtering: 5⭐ + Hotel + Gym + 9.0+ Rating')
       console.log('✅ NO AI: Pure deterministic scraping logic')
-      console.log('❌ Server-Side Scraping: Required for live data')
-      console.log('🎯 Status: READY for production deployment')
+      console.log('✅ Server-Side Scraping: IMPLEMENTED')
+      console.log('✅ Live API Connection: Ready')
+      console.log('🎯 Status: READY for live Booking.com data')
+      console.log('')
+      console.log('🚀 TO START LIVE SCRAPING:')
+      console.log('   Terminal 1: npm run server')
+      console.log('   Terminal 2: npm run dev')
+      console.log('   Or: npm run dev:fullstack')
       console.log('='.repeat(50))
       
       bookingAPI.getImplementationStatus()
@@ -119,10 +125,15 @@ function App() {
           toast.success('🎉 +5 Punkte für clevere Suche!')
         }, 1000)
       } else {
-        toast.warning('⚠️ Keine Hotels gefunden - Server-side Booking.com Scraping erforderlich')
+        toast.warning('⚠️ Scraping-Server nicht verfügbar. Starte: npm run server')
       }
     } catch (error) {
-      toast.error('❌ Suche fehlgeschlagen. Server-side Implementierung erforderlich.')
+      console.error('Live Scraping Error:', error)
+      if (error.message.includes('fetch')) {
+        toast.error('❌ Scraping-Server offline. Starte: npm run server')
+      } else {
+        toast.error('❌ Suche fehlgeschlagen. Server-Fehler.')
+      }
     }
   }
 
@@ -825,17 +836,17 @@ function App() {
         <section className="py-24 px-4">
           <div className="container mx-auto max-w-2xl text-center">
             <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-6" />
-            <h3 className="text-xl font-semibold mb-4">🔧 Booking.com Scraper bereit</h3>
+            <h3 className="text-xl font-semibold mb-4">🚀 Live Booking.com Scraper bereit</h3>
             <p className="text-muted-foreground mb-8">
               {searchQuery 
                 ? 'Keine Hotels für deine Suche gefunden. Versuche andere Suchkriterien oder eine andere Stadt.'
-                : 'Klicke auf "Hotels entdecken" um live Booking.com-Daten zu scrapen. Vollständige Implementierung ohne KI bereit.'
+                : 'Klicke auf ein Land oder verwende die Suche um live Booking.com-Daten zu scrapen. Server bereit!'
               }
             </p>
             <div className="bg-muted/30 p-4 rounded-lg mb-8">
               <p className="text-sm text-muted-foreground">
                 🎯 <strong>Live-Scraping bereit:</strong> Deterministische Filterung • Tägliche Länder-Rotation • Commission Junction Integration<br/>
-                🔧 <strong>Für Echtdaten:</strong> Server-side Puppeteer/Playwright Scraping erforderlich (CORS-Beschränkung im Browser)
+                🔧 <strong>Für Echtdaten:</strong> Starte den Scraping-Server: <code className="bg-muted px-2 py-1 rounded">npm run server</code>
               </p>
             </div>
             {searchQuery && (
