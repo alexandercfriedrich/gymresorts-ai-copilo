@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
-import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Gear, ChatCircle, ArrowLeft, WifiHigh } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Gear, ChatCircle, ArrowLeft, WifiHigh, Eye } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { AdminPanel } from '@/components/AdminPanel'
 import { AISearchComponent } from '@/components/AISearchComponent'
@@ -15,6 +16,9 @@ import { HotelReviewsComponent } from '@/components/HotelReviewsComponent'
 import { GamificationDashboard } from '@/components/GamificationDashboard'
 import { SocialShareComponent } from '@/components/SocialShareComponent'
 import { ARExperienceComponent } from '@/components/ARExperienceComponent'
+import { VirtualTourComponent } from '@/components/VirtualTourComponent'
+import { EquipmentDatabaseComponent } from '@/components/EquipmentDatabaseComponent'
+import { ChallengeSystemComponent } from '@/components/ChallengeSystemComponent'
 import { LiveDataIndicator } from '@/components/LiveDataIndicator'
 import { useHotelSearch } from '@/hooks/useHotelSearch'
 import { Hotel, User } from '@/types/hotel'
@@ -26,6 +30,9 @@ function App() {
   const [showAdmin, setShowAdmin] = useState(false)
   const [showGamification, setShowGamification] = useState(false)
   const [showSocialShare, setShowSocialShare] = useState<Hotel | null>(null)
+  const [showVirtualTour, setShowVirtualTour] = useState<Hotel | null>(null)
+  const [showEquipmentDB, setShowEquipmentDB] = useState(false)
+  const [showChallenges, setShowChallenges] = useState(false)
   const [showARExperience, setShowARExperience] = useState<Hotel | null>(null)
   
   // Use the new hotel search hook
@@ -151,6 +158,87 @@ function App() {
     toast.success('Welcome back, Fitness Explorer!')
   }
 
+  // Show equipment database if requested
+  if (showEquipmentDB) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b">
+          <div className="container mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setShowEquipmentDB(false)} className="gap-2">
+                  <ArrowLeft size={16} />
+                  Zurück
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold">Equipment Datenbank</h1>
+                  <p className="text-muted-foreground">Entdecke professionelle Gym-Ausstattung</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 py-8">
+          <EquipmentDatabaseComponent />
+        </div>
+      </div>
+    )
+  }
+
+  // Show challenges if requested
+  if (showChallenges) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b">
+          <div className="container mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setShowChallenges(false)} className="gap-2">
+                  <ArrowLeft size={16} />
+                  Zurück
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold">Challenges & Achievements</h1>
+                  <p className="text-muted-foreground">Meistere neue Herausforderungen</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 py-8">
+          <ChallengeSystemComponent />
+        </div>
+      </div>
+    )
+  }
+
+  // Show virtual tour if requested
+  if (showVirtualTour) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b">
+          <div className="container mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setShowVirtualTour(null)} className="gap-2">
+                  <ArrowLeft size={16} />
+                  Zurück
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold">360° Virtual Tour</h1>
+                  <p className="text-muted-foreground">Erkunde {showVirtualTour.name} virtuell</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 py-8">
+          <VirtualTourComponent hotel={showVirtualTour} onClose={() => setShowVirtualTour(null)} />
+        </div>
+      </div>
+    )
+  }
+
   // Show admin panel if requested
   if (showAdmin) {
     return <AdminPanel onBack={() => setShowAdmin(false)} />
@@ -177,7 +265,25 @@ function App() {
           </div>
         </div>
         <div className="container mx-auto px-4 py-8">
-          <GamificationDashboard />
+          <Tabs defaultValue="overview" className="space-y-6">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="overview">Dashboard</TabsTrigger>
+              <TabsTrigger value="challenges">Challenges</TabsTrigger>
+              <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="overview">
+              <GamificationDashboard />
+            </TabsContent>
+            
+            <TabsContent value="challenges">
+              <ChallengeSystemComponent />
+            </TabsContent>
+            
+            <TabsContent value="leaderboard">
+              <GamificationDashboard />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     )
@@ -247,6 +353,18 @@ function App() {
             <h1 className="text-2xl font-bold tracking-tight">GymResorts</h1>
             <nav className="hidden md:flex space-x-6">
               <a href="#discover" className="text-sm font-medium hover:text-primary transition-colors">Entdecken</a>
+              <button 
+                onClick={() => setShowEquipmentDB(true)}
+                className="text-sm font-medium hover:text-primary transition-colors"
+              >
+                Equipment
+              </button>
+              <button 
+                onClick={() => setShowChallenges(true)}
+                className="text-sm font-medium hover:text-primary transition-colors"
+              >
+                Challenges
+              </button>
               <a href="#about" className="text-sm font-medium hover:text-primary transition-colors">Über uns</a>
               <a href="#blog" className="text-sm font-medium hover:text-primary transition-colors">Blog</a>
             </nav>
@@ -585,6 +703,15 @@ function App() {
                             <HotelReviewsComponent hotel={hotel} />
                           </DialogContent>
                         </Dialog>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setShowVirtualTour(hotel)}
+                          className="gap-1"
+                        >
+                          <Eye size={14} />
+                          <span className="hidden sm:inline">360° Tour</span>
+                        </Button>
                         <Button 
                           size="sm" 
                           variant="outline"
