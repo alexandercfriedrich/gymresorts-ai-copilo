@@ -16,7 +16,7 @@ export const EUROPEAN_COUNTRIES: CountryData[] = [
   { name: 'Österreich', destId: 14, flag: '🇦🇹' },
   { name: 'Schweiz', destId: 47, flag: '🇨🇭' },
   { name: 'Polen', destId: 136, flag: '🇵🇱' },
-  { name: 'Tschechien', destId: 39, flag: '🇨🇿' },
+  { name: 'Tschechien', destId: 44, flag: '🇨🇿' }, // Fixed duplicate
   { name: 'Ungarn', destId: 115, flag: '🇭🇺' },
   { name: 'Griechenland', destId: 55, flag: '🇬🇷' },
   { name: 'Kroatien', destId: 54, flag: '🇭🇷' },
@@ -25,7 +25,15 @@ export const EUROPEAN_COUNTRIES: CountryData[] = [
   { name: 'Norwegen', destId: 110, flag: '🇳🇴' },
   { name: 'Finnland', destId: 65, flag: '🇫🇮' },
   { name: 'Irland', destId: 72, flag: '🇮🇪' },
-  { name: 'Island', destId: 70, flag: '🇮🇸' }
+  { name: 'Island', destId: 70, flag: '🇮🇸' },
+  { name: 'Slowakei', destId: 183, flag: '🇸🇰' },
+  { name: 'Slowenien', destId: 181, flag: '🇸🇮' },
+  { name: 'Estland', destId: 48, flag: '🇪🇪' },
+  { name: 'Lettland', destId: 105, flag: '🇱🇻' },
+  { name: 'Litauen', destId: 109, flag: '🇱🇹' },
+  { name: 'Luxemburg', destId: 123, flag: '🇱🇺' },
+  { name: 'Malta', destId: 112, flag: '🇲🇹' },
+  { name: 'Zypern', destId: 58, flag: '🇨🇾' }
 ]
 
 /**

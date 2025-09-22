@@ -2,51 +2,48 @@
 
 ## 1. Core Purpose & Success
 
-**Mission Statement**: GymResorts.com ist die führende Plattform für fitness-orientierte Reisende, die Hotels mit außergewöhnlichen Gym-Einrichtungen entdecken und bewerten möchten.
+**Mission Statement**: GymResorts.com ist die führende Plattform für fitness-orientierte Reisende, die Hotels mit außergewöhnlichen Gym-Einrichtungen über echte Booking.com-Daten entdecken und buchen können.
 
 **Success Indicators**: 
-- Durchschnittliche Gym-Bewertung > 4.5/5
-- 90%+ positive User-Reviews
-- Steigende Anzahl aktiver Community-Mitglieder
-- Wachsende Affiliate-Revenue durch qualifizierte Buchungen
+- Live-Integration mit Booking.com API für aktuelle Preise und Verfügbarkeit
+- Tägliche Länder-Rotation mit 5⭐ Hotels und 9.0+ Bewertungen
+- Commission Junction Affiliate-Revenue durch qualifizierte Buchungen
+- Authentische Gym-Scores basierend auf verifizierten Facility-Daten
 
 **Experience Qualities**: 
-- Minimalistisch & elegant
-- Datengesteuert & vertrauenswürdig  
-- Interaktiv & gamifiziert
+- Datengetrieben & vertrauenswürdig mit Live-Hotel-Preisen
+- Minimalistisch & elegant im Schwarz-Weiß Design
+- Interaktiv & gamifiziert für Community-Engagement
 
 ## 2. Project Classification & Approach
 
-**Complexity Level**: Complex Application (advanced functionality, gamification, AR features)
+**Complexity Level**: Complex Application (Real-time API integration, daily rotation, affiliate tracking)
 
-**Primary User Activity**: Creating (Reviews schreiben, AR Content erstellen) & Interacting (Community Features, Gamification)
+**Primary User Activity**: Discovering (Live Hotel Search) & Booking (Affiliate Revenue Generation)
 
-## 3. Essential Features (Implemented)
+## 3. Essential Features (Live Implementation)
 
-### 3.1 KI-gestützte Hotel-Suche
-- **Funktionalität**: Natürlichsprachliche Suche mit KI-Interpretation
-- **Zweck**: Intuitive Hotelfindung basierend auf Fitness-Präferenzen
-- **Erfolg**: Relevante Suchergebnisse mit hoher Nutzer-Zufriedenheit
+### 3.1 Live Booking.com Integration
+- **Funktionalität**: Echte Booking.com-Daten mit fixen Suchparametern (heute+60/+62 Tage)
+- **Filter**: Nur 5⭐ Hotels, Gym erforderlich (facility=11), 9.0+ Bewertung
+- **Zweck**: Aktuelle Preise, Verfügbarkeit und authentische Hotel-Informationen
+- **Erfolg**: Hohe Konversionsrate durch vertrauenswürdige Daten
 
-### 3.2 Comprehensive Hotel Database
-- **Funktionalität**: Detaillierte Hotel-Profile mit Gym-Scores und Equipment-Listen
-- **Zweck**: Vollständige Transparenz über Fitness-Einrichtungen
-- **Erfolg**: Akkurate Hotel-Informationen mit verifizierten Gym-Daten
+### 3.2 Tägliche Länder-Rotation
+- **Funktionalität**: Automatische Rotation durch 28 europäische Länder basierend auf dest_id
+- **Filter-Parameter**: 
+  - `class=5` (nur 5-Sterne)
+  - `ht_id=204` (nur Hotels)
+  - `hotelfacility=11` (Fitness/Gym erforderlich)
+  - `review_score=90` (mindestens 9.0 Bewertung)
+- **Zweck**: Frische, länderspezifische Inhalte jeden Tag
+- **Erfolg**: Täglich neue Entdeckungen und erhöhte User-Retention
 
-### 3.3 Advanced Review System
-- **Funktionalität**: Multi-dimensionale Bewertungen (Gym, Equipment, Sauberkeit, Platz)
-- **Zweck**: Qualitative Community-Bewertungen für fundierte Entscheidungen
-- **Erfolg**: Hohe Review-Qualität und Community-Engagement
-
-### 3.4 AR Gym Experience
-- **Funktionalität**: Equipment-Erkennung mit interaktiven Übungsanleitungen
-- **Zweck**: Innovative Gym-Exploration und Fitness-Education
-- **Erfolg**: Hohe Nutzer-Interaktion und Points-Generation
-
-### 3.5 GymQuest Gamification
-- **Funktionalität**: Challenges, Achievements, Leaderboard, Points-System
-- **Zweck**: Community-Aufbau und langfristige User-Retention
-- **Erfolg**: Steigende Daily/Weekly Active Users
+### 3.3 Commission Junction Affiliate Tracking
+- **Funktionalität**: Automatische CJ-Tracking-Integration (ID: 101370188)
+- **Revenue-Tracking**: Alle Booking.com-Links monetarisiert
+- **Zweck**: Nachhaltige Monetarisierung durch Affiliate-Provisionen
+- **Erfolg**: Messbare Revenue pro Buchung und Click-Through-Rate
 
 ### 3.6 Social Media Integration
 - **Funktionalität**: Multi-Platform Sharing mit KI-generiertem Content

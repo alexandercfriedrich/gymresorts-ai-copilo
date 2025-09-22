@@ -22,7 +22,7 @@ import { ChallengeSystemComponent } from '@/components/ChallengeSystemComponent'
 import { LiveDataIndicator } from '@/components/LiveDataIndicator'
 import { DailyCountryBanner } from '@/components/DailyCountryBanner'
 import { useHotelSearch } from '@/hooks/useHotelSearch'
-import { getTodaysSearchParams } from '@/utils/countryRotation'
+import { hotelAPI } from '@/services/hotelAPI'
 import { Hotel, User } from '@/types/hotel'
 
 function App() {
@@ -50,9 +50,23 @@ function App() {
   // Load initial hotels on first visit - use today's featured country
   useEffect(() => {
     if (hotels.length === 0 && !searchQuery) {
-      // Load hotels from today's featured country
-      const todaysParams = getTodaysSearchParams()
-      searchHotels(todaysParams)
+      // Load hotels from today's featured country using the new API method
+      const todaysCountry = hotelAPI.getTodaysFeaturedCountry()
+      
+      // Calculate fixed dates (today + 60/62 days) as per Booking.com spec
+      const today = new Date()
+      const checkinDate = new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000)
+      const checkoutDate = new Date(today.getTime() + 62 * 24 * 60 * 60 * 1000)
+      
+      searchHotels({
+        location: '',
+        checkin: checkinDate.toISOString().split('T')[0],
+        checkout: checkoutDate.toISOString().split('T')[0],
+        guests: 1,
+        currency: 'EUR',
+        destId: todaysCountry.destId,
+        countryName: todaysCountry.countryName
+      })
     }
   }, [hotels.length, searchQuery, searchHotels])
 
@@ -92,8 +106,10 @@ function App() {
 
   // Convert AI query to API parameters
   const convertAIQueryToParams = async (query: string, filters?: any) => {
+    // Calculate fixed dates (today + 60/62 days) as per Booking.com spec
     const today = new Date()
-    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+    const checkinDate = new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000)
+    const checkoutDate = new Date(today.getTime() + 62 * 24 * 60 * 60 * 1000)
     
     // Extract location from query
     let location = filters?.location || ''
@@ -109,8 +125,8 @@ function App() {
 
     return {
       location,
-      checkin: filters?.checkIn || today.toISOString().split('T')[0],
-      checkout: filters?.checkOut || tomorrow.toISOString().split('T')[0],
+      checkin: filters?.checkIn || checkinDate.toISOString().split('T')[0],
+      checkout: filters?.checkOut || checkoutDate.toISOString().split('T')[0],
       guests: filters?.guests || 1,
       currency: 'EUR'
     }
@@ -121,13 +137,15 @@ function App() {
     try {
       toast.info(`🌍 Lade Hotels aus ${countryName}...`)
       
+      // Calculate fixed dates (today + 60/62 days) as per Booking.com spec
       const today = new Date()
-      const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      const checkinDate = new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000)
+      const checkoutDate = new Date(today.getTime() + 62 * 24 * 60 * 60 * 1000)
       
       await searchHotels({
         location: '',
-        checkin: today.toISOString().split('T')[0],
-        checkout: tomorrow.toISOString().split('T')[0],
+        checkin: checkinDate.toISOString().split('T')[0],
+        checkout: checkoutDate.toISOString().split('T')[0],
         guests: 1,
         currency: 'EUR',
         destId,
@@ -446,10 +464,10 @@ function App() {
       <section className="relative py-24 px-4">
         <div className="container mx-auto max-w-4xl text-center">
           <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-6">
-            Hotels mit echten Gyms finden
+            5⭐ Hotels mit echten Gyms finden
           </h1>
           <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Entdecke Unterkünfte, die zu deinem Fitness-Lifestyle passen
+            Live Booking.com Daten • Tägliche Länder-Rotation • Nur Hotels mit 9.0+ Bewertung
           </p>
           
           {/* Daily Country Banner */}
@@ -478,18 +496,18 @@ function App() {
               <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto">
                 <Star size={24} className="text-primary" />
               </div>
-              <h3 className="text-xl font-semibold">Verifizierte Gym-Qualität</h3>
+              <h3 className="text-xl font-semibold">Live Booking.com Daten</h3>
               <p className="text-muted-foreground">
-                Jedes Hotel-Gym wird persönlich von unserer fitness-orientierten Community bewertet
+                Aktuelle Preise und Verfügbarkeit direkt von Booking.com • Nur 5⭐ Hotels mit 9.0+ Bewertung
               </p>
             </div>
             <div className="text-center space-y-4">
               <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto">
                 <CameraRotate size={24} className="text-primary" />
               </div>
-              <h3 className="text-xl font-semibold">AR Gym-Scanner</h3>
+              <h3 className="text-xl font-semibold">Tägliche Länder-Rotation</h3>
               <p className="text-muted-foreground">
-                Scanne Gym-Geräte mit deinem Handy und erhalte sofort Infos und Übungsanleitungen
+                Jeden Tag neue europäische Länder entdecken • Strikte Gym-Filter • Automatische Affiliate-Links
               </p>
             </div>
             <div className="text-center space-y-4">
@@ -800,10 +818,10 @@ function App() {
             <div className="space-y-4">
               <h3 className="font-bold">GymResorts</h3>
               <p className="text-sm text-muted-foreground">
-                Premium Hotel-Discovery für fitness-orientierte Reisende
+                Premium Hotel-Discovery mit Live Booking.com Daten für fitness-orientierte Reisende
               </p>
               <p className="text-xs text-muted-foreground">
-                Als Affiliate-Partner verdienen wir an qualifizierten Buchungen.
+                Tägliche Länder-Rotation • Nur 5⭐ Hotels • Commission Junction Partner
               </p>
             </div>
             <div className="space-y-4">
@@ -834,8 +852,8 @@ function App() {
           <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
             <p>© 2024 GymResorts. Alle Rechte vorbehalten.</p>
             <p className="mt-2 text-xs">
-              Powered by Commission Junction Affiliate Network. 
-              Preise können variieren und sind ohne Gewähr.
+              Live Booking.com Integration • Powered by Commission Junction (ID: 101370188)<br />
+              Tägliche Rotation: Echte 5⭐ Hotels mit 9.0+ Bewertung • Preise können variieren und sind ohne Gewähr.
             </p>
           </div>
         </div>
