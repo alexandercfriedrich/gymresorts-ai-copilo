@@ -9,7 +9,7 @@ export const EUROPEAN_COUNTRIES: CountryData[] = [
   { name: 'Deutschland', destId: 80, flag: '🇩🇪' },
   { name: 'Frankreich', destId: 73, flag: '🇫🇷' },
   { name: 'Italien', destId: 39, flag: '🇮🇹' },
-  { name: 'Spanien', destId: 195, flag: '🇪🇸' },
+  { name: 'Spanien', destId: 197, flag: '🇪🇸' },
   { name: 'Portugal', destId: 174, flag: '🇵🇹' },
   { name: 'Niederlande', destId: 49, flag: '🇳🇱' },
   { name: 'Belgien', destId: 22, flag: '🇧🇪' },

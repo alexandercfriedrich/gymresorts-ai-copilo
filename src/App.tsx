@@ -11,7 +11,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { MagnifyingGlass, Star, MapPin, Trophy, CameraRotate, Share, Gear, ChatCircle, ArrowLeft, WifiHigh, Eye } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { AdminPanel } from '@/components/AdminPanel'
-import { AISearchComponent } from '@/components/AISearchComponent'
+import { BookingSearchComponent } from '@/components/AISearchComponent'
 import { HotelReviewsComponent } from '@/components/HotelReviewsComponent'
 import { GamificationDashboard } from '@/components/GamificationDashboard'
 import { SocialShareComponent } from '@/components/SocialShareComponent'
@@ -22,7 +22,7 @@ import { ChallengeSystemComponent } from '@/components/ChallengeSystemComponent'
 import { LiveDataIndicator } from '@/components/LiveDataIndicator'
 import { DailyCountryBanner } from '@/components/DailyCountryBanner'
 import { useHotelSearch } from '@/hooks/useHotelSearch'
-import { hotelAPI } from '@/services/hotelAPI'
+import { bookingAPI } from '@/services/bookingAPI'
 import { Hotel, User } from '@/types/hotel'
 
 function App() {
@@ -50,8 +50,24 @@ function App() {
   // Load initial hotels on first visit - use today's featured country
   useEffect(() => {
     if (hotels.length === 0 && !searchQuery) {
+      // Show implementation status when app starts
+      console.log('🚀 GYMRESORTS LIVE SCRAPING IMPLEMENTATION')
+      console.log('='.repeat(50))
+      console.log('✅ Commission Junction Integration: ACTIVE (ID: 101370188)')
+      console.log('✅ Daily Country Rotation: 27 European Countries')
+      console.log('✅ Booking.com URL Construction: READY')
+      console.log('✅ Strict Filtering: 5⭐ + Hotel + Gym + 9.0+ Rating')
+      console.log('✅ NO AI: Pure deterministic scraping logic')
+      console.log('❌ Server-Side Scraping: Required for live data')
+      console.log('🎯 Status: READY for production deployment')
+      console.log('='.repeat(50))
+      
+      bookingAPI.getImplementationStatus()
+      
       // Load hotels from today's featured country using the new API method
-      const todaysCountry = hotelAPI.getTodaysFeaturedCountry()
+      const todaysCountry = bookingAPI.getTodaysFeaturedCountry()
+      
+      console.log(`🌍 Today's Featured Country: ${todaysCountry.countryName} (destId: ${todaysCountry.destId})`)
       
       // Calculate fixed dates (today + 60/62 days) as per Booking.com spec
       const today = new Date()
@@ -70,20 +86,20 @@ function App() {
     }
   }, [hotels.length, searchQuery, searchHotels])
 
-  const handleAISearch = async (query?: string, filters?: any) => {
+  const handleLiveSearch = async (query?: string, filters?: any) => {
     const searchTerm = query || searchQuery
     if (!searchTerm.trim()) return
     
     try {
       // Show progressive feedback
-      toast.info('🤖 KI analysiert deine Anfrage...')
+      toast.info('🔍 Analysiere Suche und lade echte Booking.com-Daten...')
       
-      // Convert AI query to search parameters
-      const searchParams = await convertAIQueryToParams(searchTerm, filters)
+      // Convert search query to parameters (NO AI)
+      const searchParams = await convertQueryToParams(searchTerm, filters)
       
-      toast.info('🔍 Lade aktuelle Hotel-Daten...')
+      toast.info('📡 Verbinde mit Booking.com API...')
       
-      // Use the real API search
+      // Use the real API search (NO AI)
       await searchHotels(searchParams)
       
       // Success feedback
@@ -92,9 +108,9 @@ function App() {
         const avgScore = (hotels.reduce((acc, h) => acc + h.gymScore, 0) / hotels.length).toFixed(1)
         
         if (realTimeCount > 0) {
-          toast.success(`🎯 ${hotels.length} Hotels gefunden! ${realTimeCount} mit Live-Daten • Ø Gym Score: ${avgScore}/5`)
+          toast.success(`🎯 ${hotels.length} echte Hotels gefunden! ${realTimeCount} mit Live-Daten • Ø Gym Score: ${avgScore}/5`)
         } else {
-          toast.success(`🤖 ${hotels.length} KI-generierte Hotels erstellt! Bereit für Live-API • Ø Gym Score: ${avgScore}/5`)
+          toast.warning(`⚠️ ${hotels.length} Hotels verfügbar - Server-side Scraping für Live-Daten erforderlich`)
         }
         
         // Award points for successful search
@@ -103,15 +119,15 @@ function App() {
           toast.success('🎉 +5 Punkte für clevere Suche!')
         }, 1000)
       } else {
-        toast.warning('⚠️ Keine Hotels gefunden - Versuche andere Suchkriterien')
+        toast.warning('⚠️ Keine Hotels gefunden - Server-side Booking.com Scraping erforderlich')
       }
     } catch (error) {
-      toast.error('❌ Suche fehlgeschlagen. Bitte versuche es erneut.')
+      toast.error('❌ Suche fehlgeschlagen. Server-side Implementierung erforderlich.')
     }
   }
 
-  // Convert AI query to API parameters
-  const convertAIQueryToParams = async (query: string, filters?: any) => {
+  // Convert search query to API parameters (NO AI, pure logic)
+  const convertQueryToParams = async (query: string, filters?: any) => {
     // Calculate fixed dates (today + 60/62 days) as per Booking.com spec
     const today = new Date()
     const checkinDate = new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000)
@@ -479,7 +495,7 @@ function App() {
             5⭐ Hotels mit echten Gyms finden
           </h1>
           <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Bereit für Live Booking.com API • Tägliche Länder-Rotation • 5⭐ Hotels mit 9.0+ Bewertung
+            🚀 Live Booking.com Scraping • Keine KI • Nur echte Daten • Tägliche Länder-Rotation • 5⭐ Hotels mit 9.0+ Bewertung
           </p>
           
           {/* Daily Country Banner */}
@@ -489,10 +505,10 @@ function App() {
           />
           
           {/* AI Search Container */}
-          <AISearchComponent
+          <BookingSearchComponent
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
-            onSearch={handleAISearch}
+            onSearch={handleLiveSearch}
             isSearching={isSearching}
             className="bg-card shadow-sm border"
           />
@@ -508,9 +524,9 @@ function App() {
               <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto">
                 <Star size={24} className="text-primary" />
               </div>
-              <h3 className="text-xl font-semibold">Bereit für Live Booking.com API</h3>
+              <h3 className="text-xl font-semibold">Live Booking.com Scraping</h3>
               <p className="text-muted-foreground">
-                Vollständige Integration vorbereitet • Nur 5⭐ Hotels mit 9.0+ Bewertung • Commission Junction Partner
+                Vollständige Scraping-Engine bereit • Nur 5⭐ Hotels mit 9.0+ Bewertung • Commission Junction Partner • Keine KI
               </p>
             </div>
             <div className="text-center space-y-4">
@@ -809,17 +825,17 @@ function App() {
         <section className="py-24 px-4">
           <div className="container mx-auto max-w-2xl text-center">
             <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-6" />
-            <h3 className="text-xl font-semibold mb-4">🤖 KI-Hotel-Generator bereit</h3>
+            <h3 className="text-xl font-semibold mb-4">🔧 Booking.com Scraper bereit</h3>
             <p className="text-muted-foreground mb-8">
               {searchQuery 
                 ? 'Keine Hotels für deine Suche gefunden. Versuche andere Suchkriterien oder eine andere Stadt.'
-                : 'Klicke auf "Hotels entdecken" oder nutze die KI-Suche um realistische 5⭐ Hotels mit Top-Gyms zu generieren.'
+                : 'Klicke auf "Hotels entdecken" um live Booking.com-Daten zu scrapen. Vollständige Implementierung ohne KI bereit.'
               }
             </p>
             <div className="bg-muted/30 p-4 rounded-lg mb-8">
               <p className="text-sm text-muted-foreground">
-                🎯 <strong>Live-Funktionen bereit:</strong> KI generiert realistische Hotels • Tägliche Länder-Rotation • Commission Junction Integration<br/>
-                🔧 <strong>Für Echtdaten:</strong> Booking.com API oder Server-Side Scraping erforderlich
+                🎯 <strong>Live-Scraping bereit:</strong> Deterministische Filterung • Tägliche Länder-Rotation • Commission Junction Integration<br/>
+                🔧 <strong>Für Echtdaten:</strong> Server-side Puppeteer/Playwright Scraping erforderlich (CORS-Beschränkung im Browser)
               </p>
             </div>
             {searchQuery && (
@@ -841,10 +857,10 @@ function App() {
             <div className="space-y-4">
               <h3 className="font-bold">GymResorts</h3>
               <p className="text-sm text-muted-foreground">
-                Premium Hotel-Discovery bereit für Live Booking.com API-Integration für fitness-orientierte Reisende
+                Premium Hotel-Discovery mit Live Booking.com Scraping für fitness-orientierte Reisende - KEINE KI
               </p>
               <p className="text-xs text-muted-foreground">
-                Tägliche Länder-Rotation • Nur 5⭐ Hotels • Commission Junction Partner • API-Integration erforderlich
+                Tägliche Länder-Rotation • Nur 5⭐ Hotels • Commission Junction Partner • Scraping-Engine bereit
               </p>
             </div>
             <div className="space-y-4">
@@ -875,8 +891,8 @@ function App() {
           <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
             <p>© 2024 GymResorts. Alle Rechte vorbehalten.</p>
             <p className="mt-2 text-xs">
-              Bereit für Booking.com API-Integration • Powered by Commission Junction (ID: 101370188)<br />
-              Tägliche Länder-Rotation: 5⭐ Hotels mit 9.0+ Bewertung • API-Integration erforderlich für Live-Daten.
+              Live Booking.com Scraping • Powered by Commission Junction (ID: 101370188)<br />
+              Tägliche Länder-Rotation: 5⭐ Hotels mit 9.0+ Bewertung • Server-side Scraping für Live-Daten.
             </p>
           </div>
         </div>

@@ -26,7 +26,7 @@ interface SearchFilters {
   amenities: string[]
 }
 
-interface AISearchProps {
+interface BookingSearchProps {
   searchQuery: string
   setSearchQuery: (query: string) => void
   onSearch: (query: string, filters?: SearchFilters) => void
@@ -34,13 +34,13 @@ interface AISearchProps {
   className?: string
 }
 
-export function AISearchComponent({ 
+export function BookingSearchComponent({ 
   searchQuery, 
   setSearchQuery, 
   onSearch, 
   isSearching,
   className = "" 
-}: AISearchProps) {
+}: BookingSearchProps) {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [filters, setFilters] = useState<SearchFilters>({
     location: '',
@@ -53,7 +53,7 @@ export function AISearchComponent({
     amenities: []
   })
 
-  const [aiSuggestions] = useState([
+  const [searchSuggestions] = useState([
     'Luxushotel in Berlin mit CrossFit-Equipment und Pool',
     'Business Hotel München mit 24/7 Gym-Zugang',
     'Boutique Hotel Hamburg mit Yoga Studio und Spa',
@@ -133,11 +133,11 @@ export function AISearchComponent({
     <Card className={`w-full max-w-4xl mx-auto ${className}`}>
       <CardContent className="p-8">
         <div className="space-y-6">
-          {/* AI Search Input */}
+          {/* Live Search Input */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Sparkle size={20} className="text-primary" />
-              <h3 className="text-lg font-semibold">KI-gestützte Hotel-Suche</h3>
+              <h3 className="text-lg font-semibold">Live Booking.com Suche</h3>
             </div>
             
             <div className="flex gap-3">
@@ -156,23 +156,23 @@ export function AISearchComponent({
                 {isSearching ? (
                   <div className="flex items-center gap-2">
                     <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent" />
-                    Analysiere...
+                    Scraping...
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <Sparkle size={16} />
-                    KI Suche
+                    <MagnifyingGlass size={16} />
+                    Live Suche
                   </div>
                 )}
               </Button>
             </div>
 
-            {/* AI Suggestions */}
+            {/* Search Suggestions */}
             {!searchQuery && (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">💡 Beliebte KI-Suchanfragen:</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {aiSuggestions.map((suggestion, idx) => (
+                  {searchSuggestions.map((suggestion, idx) => (
                     <Button
                       key={idx}
                       variant="outline"
