@@ -143,7 +143,8 @@ async function scrapeBookingResults(destId) {
     console.log('✅ Search results loaded')
 
     // Extract hotel data using CSS selectors (NO AI)
-    const hotels = await page.evaluate(() => {
+    const countryName = EUROPEAN_COUNTRIES[destId] || 'Europa'
+    const hotels = await page.evaluate((countryName) => {
       const hotelElements = document.querySelectorAll('[data-testid="property-card"], .sr_property_block, .sr-hotel__wrapper')
       const results = []
 
@@ -196,7 +197,7 @@ async function scrapeBookingResults(destId) {
 
           // Extract location
           const locationElement = element.querySelector('[data-testid="address"], .sr_hotel__address, .sr_simple_card_address_line')
-          const location = locationElement ? locationElement.textContent.trim() : EUROPEAN_COUNTRIES[destId] || 'Europa'
+          const location = locationElement ? locationElement.textContent.trim() : countryName
 
           // Extract image
           const imageElement = element.querySelector('img[data-testid="image"], .sr_property_block_main_row img')
@@ -248,7 +249,7 @@ async function scrapeBookingResults(destId) {
       })
 
       return results
-    })
+    }, countryName)
 
     console.log(`🎯 Scraped ${hotels.length} hotels matching strict criteria`)
     
